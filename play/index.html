@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v40</title>
+<title>Grok Drop · v41</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -140,7 +140,7 @@
   .colCard .dapperBadge.hidden,.colCard .builderBadge.hidden,.colCard .royalBadge.hidden{display:none}
   #colGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;padding:6px calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));align-content:start;align-items:stretch}
   .colHint{display:inline-block;margin-top:4px;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid rgba(145,210,255,.3);background:rgba(120,185,255,.09);color:#b9dcff;font-size:10.5px;font-weight:700;letter-spacing:.8px}
-  .colCard{position:relative;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(14,18,34,.42));border:1px solid rgba(185,210,255,.14);padding:6px 10px 9px;text-align:center;cursor:pointer;transition:transform .24s cubic-bezier(.2,.9,.3,1.2),border-color .22s,box-shadow .24s;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+  .colCard{position:relative;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(14,18,34,.42));border:1px solid rgba(185,210,255,.14);padding:10px 10px 9px;text-align:center;cursor:pointer;transition:transform .24s cubic-bezier(.2,.9,.3,1.2),border-color .22s,box-shadow .24s;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
   .colCard:not(.locked):hover{transform:translateY(-4px);border-color:rgba(210,230,255,.38);box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 24px rgba(130,175,255,.18),inset 0 1px 0 rgba(255,255,255,.18)}
   .colCard.sel{transform:scale(1.04);border-color:rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 34px rgba(160,145,255,.34)}
   .colCard canvas{width:84%;margin:0 auto;aspect-ratio:1/1;display:block;pointer-events:none}
@@ -150,7 +150,7 @@
   .colCard .cnt{font-size:10.5px;margin-top:5px;color:#ffd23f;font-weight:700;letter-spacing:.4px;line-height:1.4}
   .colCard.locked .nm,.colCard.locked .desc{color:rgba(255,255,255,.32)}
   .colCard.locked .cnt{color:rgba(255,255,255,.3)}
-  @media (max-width:520px){.colHead{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}.colRecRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}.colRecPill{padding:3px 6px;font-size:9.5px;letter-spacing:.45px}.colHint{margin-left:0;font-size:10px;padding:2px 8px}#colGrid{grid-template-columns:repeat(2,1fr);gap:10px;padding:8px calc(10px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}.colCard{padding:4px 8px 10px}.colCard .desc{font-size:11px;min-height:58px}.colTitle{font-size:15px;letter-spacing:3px}}
+  @media (max-width:520px){.colHead{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}.colRecRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}.colRecPill{padding:3px 6px;font-size:9.5px;letter-spacing:.45px}.colHint{margin-left:0;font-size:10px;padding:2px 8px}#colGrid{grid-template-columns:repeat(2,1fr);gap:10px;padding:8px calc(10px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}.colCard{padding:10px 8px 10px}.colCard .desc{font-size:11px;min-height:56px}.colTitle{font-size:15px;letter-spacing:3px}}
   .toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 4px;width:100%}
   .toggles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card .tog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;padding:8px 6px;border-radius:14px;font-size:11px;font-weight:800;letter-spacing:.6px;background:rgba(46,230,184,.13);color:#fff;border:1px solid rgba(46,230,184,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);min-width:0}
@@ -193,12 +193,12 @@
   .modeName.dailyPill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 13px;border-radius:999px;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.48);color:#ffe484;letter-spacing:2.4px;font-size:11px;font-weight:900;margin:4px auto 4px;box-shadow:0 0 14px rgba(255,210,63,.18)}
   #stage{transition:transform .12s linear}
   body.mode-zen #score{opacity:.55;font-size:.8em}
-  @media (max-width:520px){.modecard{padding:16px 14px 14px}.modeOpt canvas{width:54px;height:54px;flex-basis:54px}.modeOpt{padding:8px 10px 8px 8px!important;gap:10px!important}.modeOpt b{font-size:13.5px;letter-spacing:1.5px}.modeOpt span{font-size:11px;margin:2px 0 3px}#modeList{gap:7px;margin:8px 0 6px}}
+  @media (max-width:520px){.modecard{padding:16px 14px 14px}.modeOpt canvas{width:54px;height:54px;flex-basis:54px}.modeOpt{padding:8px 10px 8px 8px!important;gap:10px!important}.modeOpt .modeHead{gap:4px}.modeOpt b{font-size:13.5px;letter-spacing:1.3px}.modeOpt .mPill{padding:2px 6px;font-size:8.5px;letter-spacing:1px}.modeOpt span{font-size:11px;margin:2px 0 3px}#modeList{gap:7px;margin:8px 0 6px}}
   #secretP{cursor:inherit;color:inherit;text-shadow:inherit;pointer-events:auto}
   #secretG,#secretP{display:inline-block;padding:8px 3px;margin:-8px -3px;-webkit-tap-highlight-color:transparent}
   #secretG{cursor:pointer;color:inherit;text-shadow:inherit;pointer-events:auto;transition:text-shadow .2s,color .2s}
   #secretG.playing{color:#ffe9a8;text-shadow:0 0 14px rgba(255,220,140,.95),0 0 28px rgba(255,180,90,.6)}
-  @media (max-width:520px){.title{font-size:13px;letter-spacing:2.4px;flex:0 0 auto;text-align:left}.title small{display:none}body.mode-daily .title small,body.mode-flip .title small,body.mode-zen .title small{display:block;font-size:8px;letter-spacing:1.8px;margin-top:1px}body.mode-daily .title small{color:#ffd23f}body.mode-flip .title small{color:#7eece0}body.mode-zen .title small{color:#f8c78a}#toast{font-size:clamp(16px,5.2vw,24px)}#hud{padding:8px 12px;flex-wrap:wrap;row-gap:6px;gap:6px}.stat{min-width:54px}.val{font-size:22px}.best .val{font-size:16px}.next #nextc{width:54px;height:54px}.btns{flex:1 1 100%;order:5;justify-content:space-evenly;padding-top:2px}.btns .iconbtn{width:38px;height:38px}.colHint{margin-left:0;display:block;width:fit-content}.overStats{gap:5px}.overPill b{font-size:14px}}
+  @media (max-width:520px){.title{font-size:13px;letter-spacing:2.4px;flex:0 0 auto;text-align:left}.title small{display:none}body.mode-daily .title small,body.mode-flip .title small,body.mode-zen .title small{display:block;font-size:8px;letter-spacing:1.8px;margin-top:1px}body.mode-daily .title small{color:#ffd23f}body.mode-flip .title small{color:#7eece0}body.mode-zen .title small{color:#f8c78a}#toast{font-size:clamp(16px,5.2vw,24px)}#hud{padding:8px 12px;flex-wrap:wrap;row-gap:6px;gap:6px}.stat{min-width:54px}.val{font-size:22px}.best .val{font-size:16px}.next #nextc{width:54px;height:54px}.btns{flex:1 1 100%;order:5;justify-content:space-evenly;padding-top:2px}.btns .iconbtn{width:38px;height:38px}.colHint{margin-left:0;display:block;width:fit-content}.overStats{gap:5px}.overPill b{font-size:14px}#over .card{padding:16px 16px 14px}#over .card h2{font-size:21px;letter-spacing:3.2px;margin-bottom:4px}#over .card .big{font-size:36px}.overPeak{gap:10px;padding:7px 10px;margin:6px auto}.overPeakName{font-size:15.5px}.overQuote{font-size:11.5px}#overBot{flex:0 0 66px;width:66px;height:66px}#overRow{width:min(260px,100%);height:28px}.overActions{gap:7px;margin-top:10px}.overActions .heroBtn{padding:11px 20px;font-size:15px}}
   .tag{display:none;font-size:9px;letter-spacing:1.5px;font-weight:800;color:#ffd23f}
   body.tainted .tag{display:block}
   #editorBar{display:none;margin:0 8px 6px;padding:8px;flex-direction:column;gap:8px}
@@ -273,7 +273,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v40</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v41</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -694,7 +694,7 @@ function makeBot(t, x, y, a = 0) {
 }
 
 // ================================================================ audio
-let softLP = null, actx = null, master = null, noiseBuf = null, lastPop = 0, lastTick = 0;
+let softLP = null, actx = null, master = null, noiseBuf = null, lastPop = 0, lastTick = 0, lastLand = 0, lastWallClink = 0;
 function ensureAudio() {
   try {
     if (!actx) {
@@ -760,7 +760,33 @@ const sfx = {
   aww() { tone(660, 880, 0.18, 'sine', 0.06); tone(880, 990, 0.2, 'sine', 0.05, 0.12); },
   unlock() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.12, i * 0.06)); noise(0.3, 7000, 0.04, 'highpass', null, 0.2); },
   suck(t) { const now = performance.now(); if (now - lastPop < 30) return; lastPop = now; const f = 300 + t * 90; tone(f, f * 2.6, 0.12, 'sine', 0.1); },
-  land(v) { tone(170, 100, 0.07, 'sine', Math.min(0.13, v / 6000)); },
+  land(v, tier = 0) {
+    const now = performance.now(); if (now - lastLand < 55) return; lastLand = now;
+    const g = Math.min(1, Math.max(0.18, (v - 160) / 560));
+    if (tier <= 2) {
+      tone(290 + tier * 24, 175, 0.055, 'triangle', 0.085 * g);
+      tone(640 + tier * 35, 420, 0.032, 'sine', 0.032 * g, 0.004);
+    } else if (tier <= 5) {
+      tone(195 - (tier - 3) * 16, 92, 0.088, 'sine', 0.118 * g);
+      tone(285 - (tier - 3) * 18, 145, 0.055, 'triangle', 0.045 * g, 0.005);
+    } else {
+      tone(128 - Math.min(4, tier - 6) * 8, 50, 0.135, 'sine', 0.145 * g);
+      tone(180 - Math.min(4, tier - 6) * 10, 76, 0.085, 'triangle', 0.048 * g, 0.006);
+      noise(0.06, 360, 0.042 * g, 'lowpass');
+    }
+  },
+  wallClink(speed, tier = 0) {
+    if (speed <= 110) return;
+    const now = performance.now(); if (now - lastWallClink < 140) return; lastWallClink = now;
+    const k = Math.min(1, (speed - 110) / 380);
+    const base = 2480 - Math.min(tier, 10) * 85 + (Math.random() - 0.5) * 90;
+    tone(base, base * 0.992, 0.065, 'sine', 0.022 + k * 0.028);
+    tone(base * 1.498, base * 1.49, 0.042, 'sine', 0.011 + k * 0.014, 0.004);
+  },
+  dailyBest() {
+    [587.33, 880, 1174.66, 1479.98].forEach((f, i) => tone(f, f * 1.005, 0.34, 'sine', 0.068 - i * 0.008, i * 0.055));
+    tone(2349.32, 2360, 0.24, 'triangle', 0.035, 0.22);
+  },
   grok() {
     [293.66, 369.99, 440, 554.37, 659.25, 880, 1174.66].forEach((f, i) => { tone(f, f * 1.004, 0.75 + i * 0.06, 'triangle', 0.11, i * 0.07); tone(f / 2, f / 2, 0.8, 'sine', 0.09, i * 0.07); });
     tone(73.42, 36.71, 0.95, 'sine', 0.28, 0.04); noise(1.1, 5200, 0.055, 'highpass', null, 0.25);
@@ -953,8 +979,8 @@ function addScore(n) {
       newBestFlashed = true;
       const bs = $('bestStat');
       if (bs) { bs.classList.remove('newbest-flash'); void bs.offsetWidth; bs.classList.add('newbest-flash'); setTimeout(() => bs.classList.remove('newbest-flash'), 2200); spawnNewBestSparks(bs); }
-      [659.25, 880, 1174.66].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.085, i * 0.055));
-      tone(1760, 1975.53, 0.14, 'sine', 0.045, 0.16);
+      if (mode === 'daily') sfx.dailyBest();
+      else { [659.25, 880, 1174.66].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.085, i * 0.055)); tone(1760, 1975.53, 0.14, 'sine', 0.045, 0.16); }
     }
   }
 }
@@ -1165,9 +1191,9 @@ function collide(merges) {
         // support point: the spot on the touching face closest to the centre of mass (zero torque when resting flat,
         // correct tipping torque when the centre of mass is outside the face)
         if (vert) sy = Math.max(lo, Math.min(hi, A.y)); else sx = Math.max(lo, Math.min(hi, A.ex ?? A.x));
-        if (wi === 0) addContact(A, null, sx, sy, sx + dep, sy, -1, 0);
-        else if (wi === 1) addContact(A, null, sx, sy, sx - dep, sy, 1, 0);
-        else if (wi === 2) addContact(A, null, sx, sy, sx, sy - dep, 0, 1);
+        if (wi === 0) { addContact(A, null, sx, sy, sx + dep, sy, -1, 0); if (!A.sleep && A.age > 0.05 && A.vx < -110) sfx.wallClink(-A.vx, A.t); }
+        else if (wi === 1) { addContact(A, null, sx, sy, sx - dep, sy, 1, 0); if (!A.sleep && A.age > 0.05 && A.vx > 110) sfx.wallClink(A.vx, A.t); }
+        else if (wi === 2) { addContact(A, null, sx, sy, sx, sy - dep, 0, 1); if (!A.landed && A.age > 0.05) land(A); }
         else addContact(A, null, sx, sy, sx, sy + dep, 0, -1);
       }
     }
@@ -1450,7 +1476,7 @@ function step(dt) {
     if (dangerT > DANGER_T) gameOver();
   } else dangerT = 0;
 }
-function land(b) { b.landed = true; const v = Math.hypot(b.vx, b.vy); if (v > 180) { const k = Math.min(1, (v - 180) / 520); if (v > 250) sfx.land(v); b.pop = Math.max(b.pop, 0.24 + k * 0.34); if (v > 250 && !b.expr) react(b, 'squint', 0.35); if (v > 380) burst(b.x, b.y + b.r * 0.7, TIERS[b.t].hi, 4, 95, 1.8); } }
+function land(b) { b.landed = true; const v = Math.hypot(b.vx, b.vy); if (v > 180) { const k = Math.min(1, (v - 180) / 520); if (v > 240) sfx.land(v, b.t); b.pop = Math.max(b.pop, 0.24 + k * 0.34); if (v > 250 && !b.expr) react(b, 'squint', 0.35); if (v > 380) burst(b.x, b.y + b.r * 0.7, TIERS[b.t].hi, 4, 95, 1.8); } }
 function react(b, e, d) { b.expr = e; b.exprT = d; }
 function stardust(x, y, n = 10, spd = 120) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = spd * (0.3 + Math.random() * 0.7); particles.push({ type: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0, max: 0.9 + Math.random() * 0.8, size: 1.6 + Math.random() * 2, rot: Math.random() * TAU, vr: 0, color: ['#ffb3f0', '#c79bff', '#9fb4ff', '#ffffff'][i % 4] }); } }
 function floorStardust(n = 22) {
@@ -1894,6 +1920,7 @@ function gameOver() {
   overT = 0; overBot = dangerBot || bots.reduce((m, b) => !m || b.y0 < m.y0 ? b : m, null);   // jar freezes; the culprit is highlighted first
   const isBest = !tainted && score > runBest && score > 0;
   if (!tainted && score > best) { best = score; store(bestKey(), best); }
+  if (mode === 'daily' && isBest && !newBestFlashed) sfx.dailyBest();
   const cl = closeness(bots);
   overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus, next: cl.next, need: cl.merges };
   const list = bots.slice().sort((a, b) => a.y - b.y), per = Math.min(40, 600 / Math.max(1, list.length));   // all pops within 0.6 s
@@ -3837,7 +3864,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v40' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v40' : MODES[mode].name.toUpperCase() + ' · v40';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v41' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v41' : MODES[mode].name.toUpperCase() + ' · v41';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -4143,7 +4170,7 @@ function drawSigFrame(c, i, W, H, seen, R, tt) {
   const T = TIERS[i], k = R ? R.t : 0, sig = seen && R && R.kind === 'sig';
   const wob = R && R.kind === 'wobble' ? Math.sin(k * 38) * W * 0.014 * (1 - k / 1.0) : 0;
   const bob = Math.sin(tt * 2 + i) * W * 0.012;
-  const r = W * 0.24, cx = W / 2 + wob, cy = H * 0.5 + bob, breathe = 1 + Math.sin(tt * 2.4 + i * 0.7) * 0.025;
+  const r = W * 0.228, cx = W / 2 + wob, cy = H * 0.555 + bob, breathe = 1 + Math.sin(tt * 2.4 + i * 0.7) * 0.025;
   const P = sig ? sigPose(i, k, r) : null; if (P) P.br = breathe;
   if (sig) sigFx(c, i, cx, cy, r, k, P, false);
   let dc = c, tc = null; if (P && P.tint && P.tint[1] > 0.01) { tc = document.createElement('canvas'); tc.width = W; tc.height = H; dc = tc.getContext('2d'); }
@@ -4162,15 +4189,16 @@ function drawSigFrame(c, i, W, H, seen, R, tt) {
     else {
       const bx = cx + (P ? P.dx : 0), by = cy + (P ? P.dy : 0);
       const pop = el < 0.28 ? 0.65 + 0.35 * Math.sin((el / 0.28) * Math.PI * 0.65) : 1;
-      const bw = Math.min(W * 0.68, Math.max(r * 2.25, cardBub.text.length * r * 0.195 + 18)), bh = Math.max(20, r * 0.56), brB = bh * 0.48;
-      // Anchor cleanly below the top-right ★ badge and left-biased so pill, bubble, and crown/hard-hat never touch
-      const bubX = Math.max(bw / 2 + 3, Math.min(W - bw / 2 - 4, bx - W * 0.13));
-      const syB = (i === 6 || i === 7) ? Math.max(bh / 2 + 19, by - r * 1.44) : Math.max(bh / 2 + 19, by - r * 1.26);
+      const bw = Math.min(W * 0.64, Math.max(r * 2.1, cardBub.text.length * r * 0.185 + W * 0.085)), bh = Math.max(H * 0.132, r * 0.55), brB = bh * 0.48;
+      // Anchor cleanly clear of the top-right ★ badge AND well above crown / hard-hat + bow / teardrop tip on desktop & mobile
+      const bubX = Math.max(bw / 2 + W * 0.025, Math.min(W - bw / 2 - W * 0.025, bx - W * 0.15));
+      const syB = (i === 6 || i === 7) ? Math.max(bh / 2 + H * 0.05, by - r * 1.66) : Math.max(bh / 2 + H * 0.05, by - r * 1.54);
       const tailX = Math.max(-bw * 0.28, Math.min(bw * 0.28, bx - bubX));
+      const tw = Math.max(4, W * 0.022), th = Math.max(5, H * 0.026);
       c.save(); c.globalAlpha = fade; c.translate(bubX, syB); c.scale(pop, pop);
-      c.fillStyle = '#fffaf0'; c.strokeStyle = cardBub.stroke || '#ffd23f'; c.lineWidth = 2; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 9;
+      c.fillStyle = '#fffaf0'; c.strokeStyle = cardBub.stroke || '#ffd23f'; c.lineWidth = Math.max(1.5, W * 0.0075); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 9;
       c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, brB); c.fill(); c.shadowBlur = 0; c.stroke();
-      c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(tailX - 5, bh / 2 - 1); c.lineTo(tailX + 5, bh / 2 - 1); c.lineTo(tailX + 2, bh / 2 + 6); c.closePath(); c.fill();
+      c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(tailX - tw, bh / 2 - 1); c.lineTo(tailX + tw, bh / 2 - 1); c.lineTo(tailX + tw * 0.35, bh / 2 + th); c.closePath(); c.fill();
       c.fillStyle = '#1b1428'; c.font = '900 ' + Math.round(Math.max(10, r * 0.295)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(cardBub.text, 0, 1);
       c.restore();
@@ -4403,7 +4431,7 @@ window.GrokDrop = {
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
   get escapes() { return escapes; }, get runId() { return runId; }, get dangerOver() { return dangerOver; }, hitMeteor, ringGeom, visWorld, layoutFits, get layoutPending() { return layoutPending(); },
-  restart, pause: setPaused, shareText, closeness, get overT() { return overT; }, get overBot() { return overBot; }, get dangerBot() { return dangerBot; }, get runMerges() { return runMerges; }, TIERS, get world() { return { wide, WW, WH, JL, JR, JT, JB, DANGER, DROP_Y, layOff }; },
+  restart, pause: setPaused, shareText, closeness, sfx, gameOver, get overT() { return overT; }, get overBot() { return overBot; }, get dangerBot() { return dangerBot; }, get runMerges() { return runMerges; }, TIERS, get world() { return { wide, WW, WH, JL, JR, JT, JB, DANGER, DROP_Y, layOff }; },
 };
 })();
 </script>
