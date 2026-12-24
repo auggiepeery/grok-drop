@@ -255,7 +255,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v35</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v36</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -361,7 +361,7 @@
         <button class="tog" id="vibeBtn" aria-label="Toggle vibration" title="Vibration (V)"><span class="togTop"><span class="ic"></span><span class="lb">Haptics</span></span></button>
         <button class="tog" id="padBtn" aria-label="Toggle ambient music" title="Music (N)"><span class="togTop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="lb">Music</span></span></button>
       </div>
-      <div class="hint">Drag / move to aim · Release or Space to drop · &larr;/&rarr; fine aim · P pause</div>
+      <div class="hint">Drag / move to aim · Release or Space to drop · &larr;/&rarr; fine&nbsp;aim · P pause</div>
     </div>
   </div>
 </div>
@@ -726,10 +726,14 @@ const sfx = {
     [293.66, 369.99, 440, 554.37, 659.25, 880, 1174.66].forEach((f, i) => { tone(f, f * 1.004, 0.75 + i * 0.06, 'triangle', 0.11, i * 0.07); tone(f / 2, f / 2, 0.8, 'sine', 0.09, i * 0.07); });
     tone(73.42, 36.71, 0.95, 'sine', 0.28, 0.04); noise(1.1, 5200, 0.055, 'highpass', null, 0.25);
   },
-  singularity() { // 3.6 s: rising drone + whoosh, then boom + lush Dmaj9 harmonic swell at 3.1 s
-    tone(45, 110, 3.0, 'sawtooth', 0.12); tone(90, 220, 3.0, 'sine', 0.25); noise(3.0, 200, 0.25, 'bandpass', 2400);
-    tone(70, 25, 1.5, 'sine', 0.72, 3.1); noise(1.3, 1800, 0.55, 'lowpass', 80, 3.1);
-    [293.66, 440, 554.37, 659.25, 880, 1174.66, 1479.98].forEach((f, i) => tone(f, f * 1.003, 1.15 - i * 0.06, 'sine', 0.085, 3.22 + i * 0.075)); },
+  singularity() { // 2.2 s 4-beat spectacle: Beat 1 vacuum swell (0..0.45s), Beat 2 implosion tension (0.45..0.75s), Beat 3 supernova + Dmaj9/Lydian celestial bell chord (0.75s+)
+    tone(42, 135, 0.74, 'sawtooth', 0.13); tone(84, 240, 0.74, 'sine', 0.28); noise(0.74, 220, 0.24, 'bandpass', 2600);
+    tone(587.33, 293.66, 0.28, 'sine', 0.085, 0.45);
+    tone(73.42, 26, 1.4, 'sine', 0.74, 0.75); noise(1.15, 1800, 0.48, 'lowpass', 80, 0.75);
+    [293.66, 440, 554.37, 659.25, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => {
+      tone(f, f * 1.003, 1.25 - i * 0.05, 'sine', 0.085, 0.80 + i * 0.055);
+      if (i < 5) tone(f * 2, f * 2.004, 0.85, 'triangle', 0.032, 0.83 + i * 0.055);
+    }); },
   over() { [440, 349, 294, 220].forEach((f, i) => tone(f, f * 0.97, 0.32, 'triangle', 0.14, i * 0.16)); },
   warn() { tone(880, 860, 0.07, 'square', 0.025); },
   heart(k = 0) {
@@ -794,7 +798,7 @@ const HAPTIC = {
   heart: () => [28, 110, 18],
   flipWarn: () => [20, 60, 20, 60, 20],
   flip: () => [40, 30, 90],
-  singularity: () => [30, 40, 35, 40, 45, 35, 55, 30, 70, 25, 90, 20, 120, 20, 160, 20, 220, 30, 400],   // rising rumble into the boom
+  singularity: () => [28, 30, 40, 25, 55, 20, 80, 20, 110, 25, 280],   // rising vacuum rumble into the supernova boom
 };
 function haptic(kind, arg) {
   if (!vibeOn || !canVibe) return false;
@@ -1537,47 +1541,68 @@ function dropRoom(silent) {   // sealed jar with sideways / upward gravity: the 
   return true;
 }
 
-// ================================================================ singularity finale (~3.6 s)
-let finale = null;
-const FIN_T = 3.6, FIN_BOOM = 3.1;
+// ================================================================ singularity finale (~2.2 s, 4 choreographed beats)
+let finale = null, singularityPrestige = false;
+const FIN_IMP = 0.45, FIN_BOOM = 0.75, FIN_T = 2.2;
 function startFinale(a, b, x, y, mult) {
   if (!tainted && state === 'playing') { stats.singularities++; saveStats(); }
   const pts = Math.round(1500 * mult); addScore(pts);   // v20: was 5000
-  const cx = Math.max(JL + 140, Math.min(JR - 140, x)), cy = Math.max(JT + 170, Math.min(JB - 150, y));
+  const cx = Math.max(JL + 120, Math.min(JR - 120, x)), cy = Math.max(JT + 150, Math.min(JB - 140, y));
   const sw = [];
   for (const o of bots) { if (o === a || o === b || o.dead) continue;
     const d = Math.hypot(o.x - cx, o.y - cy);
-    sw.push({ t: o.t, x: o.x, y: o.y, a: o.a, r: o.r, ang: Math.atan2(o.y - cy, o.x - cx), d0: Math.max(d, 1), start: 0.45 + Math.min(1.3, d / 450) + Math.random() * 0.25, done: false, spin: 0 });
+    sw.push({ t: o.t, x: o.x, y: o.y, a: o.a, r: o.r, ang: Math.atan2(o.y - cy, o.x - cx), d0: Math.max(d, 1), start: 0.14 + Math.min(0.24, d / 1100) + Math.random() * 0.06, done: false, spin: 0 });
     o.dead = true; }
   a.dead = b.dead = true; bots = bots.filter(o => !o.dead);
-  finale = { base: pts, labels: [], slot: 0, slotT: new Array(RING_N).fill(-9), shown: 0, t: 0, x: cx, y: cy, gx: [a.x, b.x], gy: [a.y, b.y], ga: [a.a, b.a], sw, bonus: 0, boomed: false };
-  aiming = false; dangerT = 0; shake = 6; sfx.singularity(); haptic('singularity'); 
+  // pre-seed 32 starlight pull streaks for Beat 1 & 2
+  const rays = Array.from({ length: 32 }, (_, i) => ({ a: (i / 32) * TAU + Math.random() * 0.18, d0: 140 + (i * 53) % 240, col: i % 3 === 0 ? '#67e8f9' : i % 3 === 1 ? '#ffd23f' : '#c084fc' }));
+  finale = { base: pts, labels: [], slot: 0, slotT: new Array(RING_N).fill(-9), shown: 0, t: 0, x: cx, y: cy, gx: [a.x, b.x], gy: [a.y, b.y], ga: [a.a, b.a], sw, rays, bonus: 0, imploded: false, boomed: false };
+  singularityPrestige = true;
+  hitStop = 0.04;   // Beat 1 crisp impact hit-stop
+  aiming = false; dangerT = 0; shake = 8; sfx.singularity(); haptic('singularity');
 }
 function updateFinale(dt) {
   const F = finale; F.t += dt;
-  shake = Math.max(shake, F.t < FIN_BOOM ? 2 + F.t * 2.2 : 0);
+  shake = Math.max(shake, F.t < FIN_IMP ? 4 + F.t * 14 : F.t < FIN_BOOM ? 10 + (F.t - FIN_IMP) * 28 : 0);
+  // Beat 2: Spacetime Implosion rim lensing pulse
+  if (!F.imploded && F.t >= FIN_IMP) {
+    F.imploded = true;
+    rimPulse = { t: 0.55, max: 0.55, color: '#c084fc', strength: 1.0 };
+  }
   for (const s of F.sw) {
     if (s.done) continue;
-    const k = Math.max(0, Math.min(1, (F.t - s.start) / 1.15));   // 0..1 spiral progress
+    const k = Math.max(0, Math.min(1, (F.t - s.start) / 0.34));   // crisp spiral pull before Beat 2 snap
     const e = k * k * (3 - 2 * k), d = s.d0 * (1 - e);
-    s.ang += dt * (1.5 + 7 * e); s.spin += dt * (2 + 10 * e);
-    s.x = F.x + Math.cos(s.ang) * d; s.y = F.y + Math.sin(s.ang) * d * 0.85; s.sc = 1 - e * 0.95;
+    if (k > 0) {
+      s.ang += dt * (2.5 + 11 * e); s.spin += dt * (3 + 14 * e);
+      s.x = F.x + Math.cos(s.ang) * d; s.y = F.y + Math.sin(s.ang) * d * 0.88; s.sc = 1 - e * 0.94;
+    }
     if (k >= 1) { s.done = true; const bonus = POINTS[s.t] * 8; F.bonus += bonus; addScore(bonus);
       finLabel(F, '+' + bonus, TIERS[s.t].grok ? '#ffffff' : TIERS[s.t].c);
-      burst(F.x, F.y, TIERS[s.t].grok ? '#ffffff' : TIERS[s.t].c, 5, 120, 2); sfx.suck(s.t); }
+      burst(F.x, F.y, TIERS[s.t].grok ? '#ffffff' : TIERS[s.t].c, 5, 130, 2); sfx.suck(s.t); }
   }
+  // Beat 3: Supernova Release
   if (!F.boomed && F.t >= FIN_BOOM) {
-    F.boomed = true; flash = 1; shake = 24;
-    particles.push({ type: 'shock', x: F.x, y: F.y, r: 820, life: 0, max: 1.35, color: '#ffffff' });
-    particles.push({ type: 'shock', x: F.x, y: F.y, r: 560, life: 0, max: 1.05, color: '#ffd23f' });
-    particles.push({ type: 'shock', x: F.x, y: F.y, r: 440, life: 0, max: 0.8, color: '#a78bfa' });
-    rimPulse = { t: 1.25, max: 1.25, color: '#ffd23f', strength: 1.0 };
-    burst(F.x, F.y, '#ffffff', 90, 700, 4); burst(F.x, F.y, '#ffb347', 40, 500, 3); burst(F.x, F.y, '#8b5cf6', 40, 450, 3);
+    F.boomed = true; flash = 1; shake = 26; hitStop = 0.06;
+    particles.push({ type: 'shock', x: F.x, y: F.y, r: 840, life: 0, max: 1.35, color: '#ffffff' });
+    particles.push({ type: 'shock', x: F.x, y: F.y, r: 620, life: 0, max: 1.15, color: '#67e8f9' });
+    particles.push({ type: 'shock', x: F.x, y: F.y, r: 520, life: 0, max: 1.0, color: '#ffd23f' });
+    particles.push({ type: 'shock', x: F.x, y: F.y, r: 420, life: 0, max: 0.82, color: '#a78bfa' });
+    rimPulse = { t: 1.4, max: 1.4, color: '#ffd23f', strength: 1.0 };
+    cosmicBloom = { t: 1.25, max: 1.25, color: '#ffd23f', strength: 1.0 };
+    // 64+ 4-point star sparkles + rising golden floor stardust
+    const starCols = ['#ffffff', '#ffd23f', '#67e8f9', '#c084fc', '#ffe89e'];
+    for (let i = 0; i < 68; i++) {
+      const a = (i / 68) * TAU + (Math.random() - 0.5) * 0.25, v = 140 + Math.random() * 540;
+      particles.push({ type: 'star', x: F.x, y: F.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, max: 0.75 + Math.random() * 0.75, size: 5 + Math.random() * 7.5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 5, g: 140, color: starCols[i % starCols.length] });
+    }
+    floorStardust(36);
+    burst(F.x, F.y, '#ffffff', 55, 680, 3.6); burst(F.x, F.y, '#ffd23f', 36, 520, 3.2); burst(F.x, F.y, '#67e8f9', 30, 480, 3);
     for (const s of F.sw) if (!s.done) { s.done = true; const bonus = POINTS[s.t] * 8; F.bonus += bonus; addScore(bonus); }
     finEnd = { t: 0, total: F.base + F.bonus, x: F.x, y: F.y };
   }
   for (const L of F.labels) L.life += dt; F.labels = F.labels.filter(L => L.life < L.max);
-  F.shown += (F.base + F.bonus - F.shown) * Math.min(1, dt * 10);   // running tally rolls up
+  F.shown += (F.base + F.bonus - F.shown) * Math.min(1, dt * 12);   // running tally rolls up
   if (F.t >= FIN_T) { finale = null; dropCD = 0.2; readyAnim = 0; }
 }
 // finale labels: fixed ring slots around the hole, a slot is reused only after its label expired -> no overlaps
@@ -1607,51 +1632,115 @@ function renderFx(dt, sx, sy) {
   const c = fxx, dpr = fxC.width / innerWidth, rect = canvas.getBoundingClientRect(), sc = view.scale;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fxC.width, fxC.height);
   let dark = 0; const since = finale ? finale.t : FIN_BOOM + (finEnd ? finEnd.t : 9);
-  dark = since < FIN_BOOM ? 0.82 * Math.min(1, since / 0.7) : 0.82 * Math.max(0, 1 - (since - FIN_BOOM) / 0.9);   // ramps in, holds, fades out after the flash
-  if (dark > 0) { c.fillStyle = `rgba(2,0,8,${dark})`; c.fillRect(0, 0, fxC.width, fxC.height); }
+  dark = since < FIN_IMP ? 0.72 * Math.min(1, since / 0.35)
+       : since < FIN_BOOM ? 0.72 + 0.18 * ((since - FIN_IMP) / (FIN_BOOM - FIN_IMP))
+       : 0.88 * Math.max(0, 1 - (since - FIN_BOOM) / 1.05);
+  if (dark > 0) { c.fillStyle = `rgba(2,0,10,${dark})`; c.fillRect(0, 0, fxC.width, fxC.height); }
   c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (rect.left + view.ox + sx * sc), dpr * (rect.top + view.oy + sy * sc));
   if (finale) drawFinale(c);
-  if (finEnd) { const k = finEnd.t / 2.2, pop = k < 0.08 ? 0.6 + k / 0.08 * 0.5 : 1.1 - Math.min(0.1, k), al = k > 0.75 ? (1 - k) / 0.25 : 1;
-    fxText(c, 'SINGULARITY', WW / 2, JT + 150 - k * 20, 34 * pop, '#ffffff', al);
-    fxText(c, 'BONUS +' + finEnd.total, WW / 2, JT + 195 - k * 20, 26 * pop, '#ffd23f', al); }
-  if (flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,255,255,${flash * 0.55})`; c.fillRect(0, 0, fxC.width, fxC.height); }
+  if (finEnd) {
+    const k = finEnd.t / 2.2, pop = k < 0.09 ? 0.65 + (k / 0.09) * 0.45 : 1.1 - Math.min(0.1, (k - 0.09) * 0.6), al = k > 0.76 ? (1 - k) / 0.24 : 1;
+    const maxTitleSz = Math.min(28, (JR - JL) * 0.072);
+    fxText(c, '★ SINGULARITY ★', WW / 2, JT + 146 - k * 18, maxTitleSz * pop, '#ffffff', al);
+    fxText(c, 'BONUS +' + finEnd.total, WW / 2, JT + 186 - k * 18, Math.min(23, maxTitleSz * 0.82) * pop, '#ffd23f', al);
+  }
+  if (flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,248,225,${flash * 0.62})`; c.fillRect(0, 0, fxC.width, fxC.height); }
 }
 function drawFinale(c) {
-  const F = finale, t = F.t, pre = Math.min(1, t / FIN_BOOM);
+  const F = finale, t = F.t;
   if (t < FIN_BOOM) {
-    // darken + warp ripples
-    c.save();
-    c.translate(F.x, F.y);
-    for (let i = 0; i < 9; i++) { const rr = ((i / 9 + t * 0.55) % 1); const R = 1100 * (1 - rr);
-      c.strokeStyle = `rgba(167,139,250,${0.18 * rr})`; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, R, R * 0.85, t * 0.6, 0, TAU); c.stroke(); }
-    // swirl streaks
-    c.rotate(t * 2.2);
-    for (let i = 0; i < 14; i++) { const a0 = i / 14 * TAU, R0 = 60 + (i * 37) % 160 * (1 - pre * 0.3);
-      c.strokeStyle = i % 2 ? 'rgba(255,170,90,.35)' : 'rgba(139,92,246,.35)'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, R0, a0, a0 + 0.9); c.stroke(); }
-    c.restore();
-    // the two Groks shrinking + orbiting into the vortex
-    const gk = Math.min(1, t / 0.9);
-    for (let i = 0; i < 2; i++) { if (gk >= 1) break; const ang = Math.atan2(F.gy[i] - F.y, F.gx[i] - F.x) + gk * 4, d = Math.hypot(F.gx[i] - F.x, F.gy[i] - F.y) * (1 - gk);
-      drawBot(c, TOP, F.x + Math.cos(ang) * d, F.y + Math.sin(ang) * d, TIERS[TOP].r * (1 - gk * 0.95), { a: F.ga[i] + gk * 6, expr: 'shock' }); }
-    // swallowed bots spiral in
-    for (const s of F.sw) if (!s.done) drawBot(c, s.t, s.x, s.y, s.r * (s.sc == null ? 1 : s.sc), { a: s.a + s.spin, expr: F.t > s.start ? 'shock' : 'nervous' });
-    // vortex: accretion disk + event horizon
-    const R = 26 + 40 * Math.min(1, t / 0.8) + 10 * Math.sin(t * 9) * pre;
+    const beat1 = Math.min(1, t / FIN_IMP);
+    const imp = t > FIN_IMP ? Math.min(1, (t - FIN_IMP) / (FIN_BOOM - FIN_IMP)) : 0;   // 0..1 Beat 2 implosion snap
+    const impEase = imp * imp;
+    // inward gravitational warp ripples & pulled starlight rays
     c.save(); c.translate(F.x, F.y);
-    const g = c.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 3.2); g.addColorStop(0, 'rgba(255,190,110,.75)'); g.addColorStop(0.35, 'rgba(255,120,60,.35)'); g.addColorStop(0.7, 'rgba(139,92,246,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, R * 3.2, R * 1.2, -0.25, 0, TAU); c.fill();
-    c.rotate(-0.25);
-    for (let i = 0; i < 3; i++) { c.strokeStyle = ['rgba(255,220,160,.9)', 'rgba(255,140,70,.7)', 'rgba(200,150,255,.5)'][i]; c.lineWidth = 3 - i * 0.6;
-      c.beginPath(); c.ellipse(0, 0, R * (1.6 + i * 0.45), R * (0.45 + i * 0.12), 0, t * (4 + i), t * (4 + i) + 4.2); c.stroke(); }
-    c.rotate(0.25);
-    c.shadowColor = 'rgba(255,170,90,.9)'; c.shadowBlur = 24; c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.shadowBlur = 0;
-    c.strokeStyle = 'rgba(255,230,190,.85)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, R * 1.04, 0, TAU); c.stroke();
+    for (let i = 0; i < 8; i++) {
+      const rr = ((i / 8 + t * 1.15) % 1), Rw = (760 * (1 - impEase * 0.65)) * (1 - rr);
+      c.strokeStyle = i % 2 ? `rgba(192,132,252,${0.24 * rr})` : `rgba(103,232,249,${0.20 * rr})`;
+      c.lineWidth = 2.2; c.beginPath(); c.ellipse(0, 0, Rw, Rw * 0.84, t * 1.2, 0, TAU); c.stroke();
+    }
+    for (const r of F.rays) {
+      const pull = (t * 1.6 + (r.d0 % 100) / 100) % 1;
+      const d1 = r.d0 * (1 - pull) * (1 - impEase * 0.55) + 18, d2 = d1 + 26 + 38 * pull;
+      const a = r.a + t * 1.6 + impEase * 1.4;
+      c.strokeStyle = rgba(r.col, 0.55 * (1 - pull * 0.4)); c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(Math.cos(a) * d1, Math.sin(a) * d1); c.lineTo(Math.cos(a) * d2, Math.sin(a) * d2); c.stroke();
+    }
     c.restore();
-  }
-  // numbers: running tally above the hole + ring-slotted per-bot bonuses (never overlapping)
-  if (t < FIN_BOOM) {
-    fxText(c, 'SINGULARITY', F.x, F.y - RING_R - 70, 26, '#ffffff', Math.min(1, t * 3));
-    fxText(c, '+' + Math.round(F.shown), F.x, F.y - RING_R - 40, 24, '#ffd23f', Math.min(1, t * 3));
+    // Beat 1: the two Tier 11 Groks rapidly spiraling into the core
+    const gk = Math.min(1, t / FIN_IMP);
+    for (let i = 0; i < 2; i++) {
+      if (gk >= 1) break;
+      const ang = Math.atan2(F.gy[i] - F.y, F.gx[i] - F.x) + gk * 5.2;
+      const d = Math.hypot(F.gx[i] - F.x, F.gy[i] - F.y) * (1 - gk * gk);
+      drawBot(c, TOP, F.x + Math.cos(ang) * d, F.y + Math.sin(ang) * d, TIERS[TOP].r * (1 - gk * 0.92), { a: F.ga[i] + gk * 7, expr: 'shock' });
+    }
+    // Nearby bots watch in starry-eyed awe, then spiral into the event horizon
+    for (const s of F.sw) {
+      if (s.done) continue;
+      const dx = F.x - s.x, dy = F.y - s.y, dd = Math.hypot(dx, dy) || 1;
+      const pulled = F.t > s.start;
+      drawBot(c, s.t, s.x, s.y, s.r * (s.sc == null ? 1 : s.sc), { a: s.a + s.spin, lx: dx / dd, ly: dy / dd, awe: pulled ? 0.5 : 1, expr: pulled ? 'shock' : 'awe' });
+    }
+    // Accretion disk + Event Horizon + Beat 2 Einstein Photon Ring
+    const baseR = 24 + 44 * beat1;
+    const R = imp > 0 ? Math.max(12, baseR * (1 - impEase * 0.62)) : baseR + 6 * Math.sin(t * 16) * beat1;
+    const diskScale = imp > 0 ? 1 - impEase * 0.72 : 0.45 + 0.55 * beat1;
+    c.save(); c.translate(F.x, F.y);
+    const g = c.createRadialGradient(0, 0, R * 0.55, 0, 0, R * 3.8 * diskScale + 24);
+    g.addColorStop(0, 'rgba(255,246,210,.92)');
+    g.addColorStop(0.28, 'rgba(255,196,95,.55)');
+    g.addColorStop(0.58, 'rgba(167,139,250,.28)');
+    g.addColorStop(0.82, 'rgba(103,232,249,.16)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, R * 3.6 * diskScale + 22, R * 1.35 * diskScale + 12, -0.26, 0, TAU); c.fill();
+    // curving white-gold / violet / cyan accretion tendrils
+    c.rotate(-0.26);
+    const cols = ['rgba(255,244,200,.95)', 'rgba(103,232,249,.82)', 'rgba(192,132,252,.72)'];
+    for (let i = 0; i < 3; i++) {
+      c.strokeStyle = cols[i]; c.lineWidth = (3.4 - i * 0.7) * (1 + imp * 0.5);
+      const rx = R * (1.55 + i * 0.48) * diskScale + 12, ry = R * (0.44 + i * 0.14) * diskScale + 5;
+      c.beginPath(); c.ellipse(0, 0, rx, ry, 0, t * (6 + i * 1.8), t * (6 + i * 1.8) + 4.4); c.stroke();
+    }
+    c.rotate(0.26);
+    // pitch-black singularity core
+    c.shadowColor = imp > 0 ? 'rgba(255,244,200,1)' : 'rgba(255,190,100,.95)';
+    c.shadowBlur = 26 + imp * 34;
+    c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.shadowBlur = 0;
+    // blazing white-gold Einstein photon ring (snaps blindingly crisp in Beat 2!)
+    c.strokeStyle = imp > 0 ? `rgba(255,252,235,${0.92 + 0.08 * imp})` : 'rgba(255,236,195,.9)';
+    c.lineWidth = 2.0 + imp * 4.5;
+    c.shadowColor = '#ffd23f'; c.shadowBlur = 14 + imp * 32;
+    c.beginPath(); c.arc(0, 0, R * (1.06 + imp * 0.12), 0, TAU); c.stroke();
+    if (imp > 0.15) {
+      // pinpoint singularity glare cross on Beat 2 snap
+      const sp = (26 + imp * 58) * Math.sin(imp * Math.PI * 0.85);
+      c.fillStyle = `rgba(255,252,235,${0.85 * imp})`;
+      c.fillRect(-sp, -1.6, sp * 2, 3.2); c.fillRect(-1.6, -sp, 3.2, sp * 2);
+    }
+    c.shadowBlur = 0;
+    c.restore();
+    // running tally above the hole (clamped cleanly inside jar)
+    const ty = Math.max(JT + 42, F.y - RING_R - 58);
+    fxText(c, '★ SINGULARITY ★', WW / 2, ty, Math.min(24, (JR - JL) * 0.064), '#ffffff', Math.min(1, t * 4));
+    fxText(c, '+' + Math.round(F.shown), WW / 2, ty + 30, 22, '#ffd23f', Math.min(1, t * 4));
+  } else {
+    // Beat 3: Twin counter-rotating shockwave rings (cyan + gold) + luminous afterglow halo
+    const sk = Math.min(1, (t - FIN_BOOM) / (FIN_T - FIN_BOOM));
+    const al = Math.max(0, 1 - sk);
+    c.save(); c.translate(F.x, F.y);
+    const rGold = 34 + Math.pow(sk, 0.58) * 340, rCyan = 26 + Math.pow(sk, 0.64) * 290;
+    c.save(); c.rotate(sk * 2.4);
+    c.setLineDash([28, 14, 10, 14]);
+    c.strokeStyle = `rgba(255,210,63,${0.9 * al})`; c.shadowColor = '#ffd23f'; c.shadowBlur = 16 * al; c.lineWidth = 5 * al + 1;
+    c.beginPath(); c.arc(0, 0, rGold, 0, TAU); c.stroke();
+    c.restore();
+    c.save(); c.rotate(-sk * 3.1);
+    c.setLineDash([22, 16, 8, 12]);
+    c.strokeStyle = `rgba(103,232,249,${0.88 * al})`; c.shadowColor = '#67e8f9'; c.shadowBlur = 16 * al; c.lineWidth = 4.2 * al + 0.8;
+    c.beginPath(); c.arc(0, 0, rCyan, 0, TAU); c.stroke();
+    c.restore();
+    c.restore();
   }
   for (const L of F.labels) { const k = L.life / L.max; L.w = fxText(c, L.text, L.x, L.y - k * 10, 17, L.color, k > 0.7 ? (1 - k) / 0.3 : 1); L.h = 17; L.dy = k * 10; }
 }
@@ -1761,7 +1850,7 @@ function gameOver() {
 function restart() {
   wishStreak = 0;
   pendingRet = null; slapCD.clear(); slapLog = []; runId++; shakeCharges = 1; shakeT = shakeCalm = shakeCD = 0;
-  bots = []; particles = []; floats = []; snapMerges = []; hitStop = 0; rimPulse.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; interT = 3; inter = null;
+  bots = []; particles = []; floats = []; snapMerges = []; hitStop = 0; rimPulse.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
   if (overAnimRaf) { cancelAnimationFrame(overAnimRaf); overAnimRaf = 0; }
   if (mode === 'daily') resetDailyRng();
   score = 0; dangerT = 0; dropQ = false; runMerges = 0; runBestChain = 1; runWishes = 0; overT = -1; overBot = dangerBot = null; overInfo = null; combo = 0; comboT = 9; shake = 0; flash = 0; aiming = false; dropCD = 0.2; topReached = 0;
@@ -2394,9 +2483,12 @@ function spawnShooting(w, h, rare, hole) {
     x = dir > 0 ? Math.random() * w * 0.7 - w * 0.1 : w * 0.3 + Math.random() * w * 0.8; y = -20 + Math.random() * h * 0.45; vx = dir * Math.cos(th) * v; vy = Math.sin(th) * v; }
   const tele = hole ? 0 : 0.6;
   const ex = Math.max(14, Math.min(w - 14, x)), ey = Math.max(14, Math.min(h * 0.55, y));
+  const stTier = hole ? 0 : (wishStreak >= 2 ? 3 : wishStreak === 1 ? 2 : 1);   // incoming streak visual tier: 1=gold, 2=twin gold+cyan, 3=prismatic aurora
   Object.assign(m, { on: true, caught: false, x, y, ex, ey, tele, teleMax: tele, vx, vy, life: 0, max: hole ? 0.8 + Math.random() * 0.5 : (rare ? 1.6 : 0.6 + Math.random() * 0.7) / (zen ? 0.75 : 1),
-    len: (rare ? 0.32 : 0.1 + Math.random() * 0.14) * (hole ? 0.6 : 1), bri: (rare ? 1 : 0.45 + Math.random() * 0.5) * (zen ? 0.6 : 1), rare, hole: !!hole, w: rare ? 2.6 : 0.8 + Math.random() * 0.9, sp: 0,
-    tint: rare ? (Math.random() < 0.5 ? '255,214,140' : '170,210,255') : (Math.random() < 0.25 ? '200,220,255' : '255,255,255') });
+    len: (rare ? 0.32 : stTier >= 3 ? 0.26 : stTier === 2 ? 0.20 : 0.12 + Math.random() * 0.12) * (hole ? 0.6 : 1),
+    bri: (rare || stTier >= 2 ? 1 : 0.55 + Math.random() * 0.45) * (zen ? 0.65 : 1),
+    rare, hole: !!hole, stTier, w: rare ? 2.6 : stTier >= 3 ? 2.8 : stTier === 2 ? 2.1 : 1.0 + Math.random() * 0.8, sp: 0,
+    tint: stTier >= 2 ? '255,218,125' : rare ? (Math.random() < 0.5 ? '255,214,140' : '170,210,255') : '255,226,158' });
   if (tele > 0 && state === 'playing' && !muted && actx && (rare || time - lastWishChime > 3.2)) {
     lastWishChime = time;
     tone(1318.5, 1568, 0.28, 'sine', rare ? 0.036 : 0.02, 0);
@@ -2436,34 +2528,109 @@ function drawShooting(dt, w, h) {
       m.life += dt;
       if (m.hole && hole) { const dx = hole.x - m.x, dy = hole.y - m.y, d = Math.hypot(dx, dy) || 1, v = Math.hypot(m.vx, m.vy) * (1 + dt * 1.5); m.vx += (dx / d * v - m.vx) * Math.min(1, dt * 6); m.vy += (dy / d * v - m.vy) * Math.min(1, dt * 6); if (d < 18) m.life = m.max; }
       m.x += m.vx * dt; m.y += m.vy * dt;
-      if (m.rare && !REDUCED_MOTION) { m.sp -= dt; if (m.sp <= 0) { m.sp = 0.02; const p = SPARKS.find(q => q.life <= 0); if (p) Object.assign(p, { x: m.x, y: m.y, vx: m.vx * 0.05 + (Math.random() - 0.5) * 40, vy: m.vy * 0.05 + (Math.random() - 0.5) * 40 + 20, life: 0.5 + Math.random() * 0.5, max: 1, tint: m.tint }); } }
+      const wantSparks = (m.rare || m.stTier >= 2) && !REDUCED_MOTION;
+      if (wantSparks) {
+        m.sp -= dt;
+        if (m.sp <= 0) {
+          m.sp = m.stTier >= 3 ? 0.014 : 0.022;
+          const p = SPARKS.find(q => q.life <= 0);
+          const prismTints = ['103,232,249', '192,132,252', '255,150,220', '255,218,125'];
+          if (p) Object.assign(p, {
+            x: m.x, y: m.y, vx: m.vx * 0.04 + (Math.random() - 0.5) * 44, vy: m.vy * 0.04 + (Math.random() - 0.5) * 44 + 18,
+            life: 0.55 + Math.random() * 0.5, max: 1,
+            tint: m.stTier >= 3 ? prismTints[(Math.random() * 4) | 0] : m.stTier === 2 ? (Math.random() < 0.5 ? '103,232,249' : '255,218,125') : m.tint,
+            diamond: m.stTier >= 3, sz: m.stTier >= 3 ? 4.2 + Math.random() * 3.2 : 1.8
+          });
+        }
+      }
     }
     const k = m.life / m.max, a = m.bri * Math.min(1, k / 0.15) * Math.min(1, (1 - k) / 0.35);   // fade in / out
     if (m.life >= m.max || a <= 0 && k > 0.5) { if (!m.caught && !m.hole && state === 'playing' && wishStreak) wishStreak = 0; m.on = false; continue; }   // an uncaught wish breaks the streak
-    const tx = m.x - m.vx * m.len, ty = m.y - m.vy * m.len, g = bctx.createLinearGradient(m.x, m.y, tx, ty);
-    g.addColorStop(0, `rgba(${m.tint},${a})`); g.addColorStop(0.25, `rgba(${m.tint},${a * 0.45})`); g.addColorStop(1, `rgba(${m.tint},0)`);
-    if (m.rare) { bctx.save(); bctx.shadowColor = `rgba(${m.tint},${a})`; bctx.shadowBlur = 14; }
-    bctx.strokeStyle = g; bctx.lineWidth = m.w; bctx.beginPath(); bctx.moveTo(m.x, m.y); bctx.lineTo(tx, ty); bctx.stroke();
-    bctx.fillStyle = `rgba(255,255,255,${a})`; bctx.beginPath(); bctx.arc(m.x, m.y, m.w * (m.rare ? 1.3 : 0.7), 0, TAU); bctx.fill();
-    if (m.rare) bctx.restore();
+    const tx = m.x - m.vx * m.len, ty = m.y - m.vy * m.len;
+    const spLen = Math.hypot(m.vx, m.vy) || 1, nx = -m.vy / spLen, ny = m.vx / spLen;
+    if (m.stTier >= 3) {
+      // ×3+ Prismatic aurora comet tail
+      bctx.save();
+      const gOuter = bctx.createLinearGradient(m.x, m.y, tx, ty);
+      gOuter.addColorStop(0, `rgba(255,248,220,${a})`);
+      gOuter.addColorStop(0.22, `rgba(103,232,249,${a * 0.85})`);
+      gOuter.addColorStop(0.52, `rgba(192,132,252,${a * 0.65})`);
+      gOuter.addColorStop(0.78, `rgba(255,130,210,${a * 0.35})`);
+      gOuter.addColorStop(1, 'rgba(255,210,90,0)');
+      bctx.shadowColor = `rgba(103,232,249,${a * 0.9})`; bctx.shadowBlur = 18;
+      bctx.strokeStyle = gOuter; bctx.lineWidth = m.w * 2.5; bctx.beginPath(); bctx.moveTo(m.x, m.y); bctx.lineTo(tx, ty); bctx.stroke();
+      // secondary gold inner ribbon
+      const gCore = bctx.createLinearGradient(m.x, m.y, tx, ty);
+      gCore.addColorStop(0, `rgba(255,255,255,${a})`); gCore.addColorStop(0.35, `rgba(255,222,125,${a * 0.78})`); gCore.addColorStop(1, 'rgba(255,222,125,0)');
+      bctx.strokeStyle = gCore; bctx.lineWidth = m.w * 1.1; bctx.beginPath(); bctx.moveTo(m.x, m.y); bctx.lineTo(tx, ty); bctx.stroke();
+      // luminous 4-point diamond head
+      const hs = m.w * 3.8;
+      bctx.fillStyle = `rgba(255,255,255,${a})`; bctx.shadowColor = '#ffd23f'; bctx.shadowBlur = 16;
+      bctx.beginPath(); bctx.moveTo(m.x, m.y - hs); bctx.quadraticCurveTo(m.x, m.y, m.x + hs, m.y); bctx.quadraticCurveTo(m.x, m.y, m.x, m.y + hs); bctx.quadraticCurveTo(m.x, m.y, m.x - hs, m.y); bctx.quadraticCurveTo(m.x, m.y, m.x, m.y - hs); bctx.fill();
+      bctx.restore();
+    } else if (m.stTier === 2) {
+      // ×2 Twin-tail gold + cyan plasma ribbon
+      bctx.save();
+      bctx.shadowColor = `rgba(103,232,249,${a * 0.8})`; bctx.shadowBlur = 14;
+      const gCyan = bctx.createLinearGradient(m.x + nx * 3.2, m.y + ny * 3.2, tx + nx * 5, ty + ny * 5);
+      gCyan.addColorStop(0, `rgba(103,232,249,${a * 0.9})`); gCyan.addColorStop(0.4, `rgba(103,232,249,${a * 0.45})`); gCyan.addColorStop(1, 'rgba(103,232,249,0)');
+      bctx.strokeStyle = gCyan; bctx.lineWidth = m.w * 0.95; bctx.beginPath(); bctx.moveTo(m.x + nx * 2.5, m.y + ny * 2.5); bctx.lineTo(tx + nx * 5.5, ty + ny * 5.5); bctx.stroke();
+      const gGold = bctx.createLinearGradient(m.x - nx * 2.2, m.y - ny * 2.2, tx - nx * 4, ty - ny * 4);
+      gGold.addColorStop(0, `rgba(255,226,135,${a})`); gGold.addColorStop(0.35, `rgba(255,204,96,${a * 0.55})`); gGold.addColorStop(1, 'rgba(255,204,96,0)');
+      bctx.strokeStyle = gGold; bctx.lineWidth = m.w * 1.15; bctx.beginPath(); bctx.moveTo(m.x - nx * 2, m.y - ny * 2); bctx.lineTo(tx - nx * 4, ty - ny * 4); bctx.stroke();
+      bctx.fillStyle = `rgba(255,255,255,${a})`; bctx.beginPath(); bctx.arc(m.x, m.y, m.w * 1.35, 0, TAU); bctx.fill();
+      bctx.restore();
+    } else {
+      const g = bctx.createLinearGradient(m.x, m.y, tx, ty);
+      g.addColorStop(0, `rgba(${m.tint},${a})`); g.addColorStop(0.25, `rgba(${m.tint},${a * 0.45})`); g.addColorStop(1, `rgba(${m.tint},0)`);
+      if (m.rare) { bctx.save(); bctx.shadowColor = `rgba(${m.tint},${a})`; bctx.shadowBlur = 14; }
+      bctx.strokeStyle = g; bctx.lineWidth = m.w; bctx.beginPath(); bctx.moveTo(m.x, m.y); bctx.lineTo(tx, ty); bctx.stroke();
+      bctx.fillStyle = `rgba(255,255,255,${a})`; bctx.beginPath(); bctx.arc(m.x, m.y, m.w * (m.rare ? 1.3 : 0.8), 0, TAU); bctx.fill();
+      if (m.rare) bctx.restore();
+    }
   }
   for (const p of SPARKS) {
     if (p.life <= 0) continue;
     if (dt > 0) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }
-    bctx.fillStyle = 'rgba(' + p.tint + ',' + Math.max(0, Math.min(1, p.life * 1.6)) + ')'; bctx.fillRect(p.x - 0.9, p.y - 0.9, 1.8, 1.8);
+    const pa = Math.max(0, Math.min(1, p.life * 1.6));
+    bctx.fillStyle = 'rgba(' + p.tint + ',' + pa + ')';
+    if (p.diamond) {
+      const s = (p.sz || 5) * (0.45 + 0.55 * pa);
+      bctx.beginPath();
+      bctx.moveTo(p.x, p.y - s); bctx.quadraticCurveTo(p.x, p.y, p.x + s, p.y);
+      bctx.quadraticCurveTo(p.x, p.y, p.x, p.y + s); bctx.quadraticCurveTo(p.x, p.y, p.x - s, p.y);
+      bctx.quadraticCurveTo(p.x, p.y, p.x, p.y - s); bctx.fill();
+    } else {
+      bctx.fillRect(p.x - 0.9, p.y - 0.9, 1.8, 1.8);
+    }
   }
   for (let i = WISH_BURSTS.length - 1; i >= 0; i--) {
     const wb = WISH_BURSTS[i];
     if (dt > 0) wb.t += dt;
     if (wb.t >= wb.max) { WISH_BURSTS.splice(i, 1); continue; }
-    const k = wb.t / wb.max, al = 1 - k;
+    const k = wb.t / wb.max, al = 1 - k, tier = wb.tier || 1;
     bctx.save();
-    bctx.strokeStyle = 'rgba(255,224,130,' + (al * 0.9) + ')'; bctx.lineWidth = 3 * al + 0.5;
-    bctx.beginPath(); bctx.arc(wb.x, wb.y, 12 + k * 68, 0, TAU); bctx.stroke();
-    const sr = 26 * (1 - k * 0.5);
-    bctx.fillStyle = 'rgba(255,244,200,' + al + ')';
-    bctx.fillRect(wb.x - sr, wb.y - 1.2, sr * 2, 2.4);
-    bctx.fillRect(wb.x - 1.2, wb.y - sr, 2.4, sr * 2);
+    bctx.strokeStyle = 'rgba(255,224,130,' + (al * 0.92) + ')'; bctx.lineWidth = (2.8 + tier * 0.6) * al + 0.6;
+    bctx.beginPath(); bctx.arc(wb.x, wb.y, 12 + k * (64 + tier * 18), 0, TAU); bctx.stroke();
+    if (tier >= 2) {
+      bctx.strokeStyle = 'rgba(103,232,249,' + (al * 0.85) + ')'; bctx.lineWidth = 2.4 * al + 0.5;
+      bctx.beginPath(); bctx.arc(wb.x, wb.y, 8 + k * (50 + tier * 14), 0, TAU); bctx.stroke();
+    }
+    if (tier >= 3) {
+      bctx.strokeStyle = 'rgba(192,132,252,' + (al * 0.82) + ')'; bctx.lineWidth = 2.2 * al + 0.4;
+      bctx.beginPath(); bctx.arc(wb.x, wb.y, 18 + k * 96, 0, TAU); bctx.stroke();
+    }
+    const sr = (24 + tier * 8) * (1 - k * 0.45);
+    bctx.fillStyle = tier >= 3 ? 'rgba(255,250,235,' + al + ')' : 'rgba(255,244,200,' + al + ')';
+    bctx.fillRect(wb.x - sr, wb.y - 1.3, sr * 2, 2.6);
+    bctx.fillRect(wb.x - 1.3, wb.y - sr, 2.6, sr * 2);
+    if (wb.label) {
+      bctx.font = '900 15px system-ui,-apple-system,sans-serif'; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
+      bctx.lineWidth = 4; bctx.strokeStyle = 'rgba(4,7,18,' + (al * 0.9) + ')';
+      bctx.strokeText(wb.label, wb.x, wb.y - 24 - k * 34);
+      bctx.fillStyle = tier >= 3 ? 'rgba(165,248,255,' + al + ')' : 'rgba(255,228,130,' + al + ')';
+      bctx.fillText(wb.label, wb.x, wb.y - 24 - k * 34);
+    }
     bctx.restore();
   }
 }
@@ -2484,15 +2651,32 @@ function catchWish(m, cx, cy) {
   if (state === 'playing') runWishes++;
   wishStreak++; if (wishStreak > (stats.bestWishStreak | 0)) stats.bestWishStreak = wishStreak; saveStats();
   const sk = Math.min(wishStreak, 5), bonus = wishStreak >= 2 ? WISH_BONUS[sk] : 0;
-  WISH_BURSTS.push({ x: cx, y: cy, t: 0, max: 0.55 });
-  for (let i = 0; i < 28 + (bonus ? 14 * sk : 0); i++) { const p = SPARKS.find(q => q.life <= 0); if (!p) break; const a = Math.random() * TAU, v = 50 + Math.random() * 185; Object.assign(p, { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.65 + Math.random() * 0.75, tint: i % 4 ? '255,218,125' : '255,250,225' }); }
-  ensureAudio(); [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, j) => tone(f, f * 1.008, 0.28, j % 2 ? 'triangle' : 'sine', 0.048, j * 0.055)); haptic('drop');
+  const wTier = wishStreak >= 3 ? 3 : wishStreak === 2 ? 2 : 1;
+  WISH_BURSTS.push({ x: cx, y: cy, t: 0, max: wTier >= 3 ? 0.85 : wTier === 2 ? 0.68 : 0.55, tier: wTier, label: wishStreak >= 2 ? 'WISH ×' + wishStreak : '' });
+  const prismCols = ['103,232,249', '192,132,252', '255,150,220', '255,218,125', '255,250,225'];
+  for (let i = 0; i < 28 + (bonus ? 14 * sk : 0); i++) {
+    const p = SPARKS.find(q => q.life <= 0); if (!p) break;
+    const a = Math.random() * TAU, v = 55 + Math.random() * (wTier >= 3 ? 250 : wTier === 2 ? 215 : 185);
+    const tint = wTier >= 3 ? prismCols[i % prismCols.length] : wTier === 2 ? (i % 3 === 0 ? '103,232,249' : '255,218,125') : (i % 4 ? '255,218,125' : '255,250,225');
+    Object.assign(p, { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.65 + Math.random() * 0.75, tint, diamond: wTier >= 3 && i % 2 === 0, sz: 4.5 + Math.random() * 3.5 });
+  }
+  ensureAudio();
+  // ×1: crisp D-maj9 harp arpeggio
+  [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, j) => tone(f, f * 1.008, 0.28, j % 2 ? 'triangle' : 'sine', 0.048, j * 0.052));
+  if (wTier === 2) {
+    // ×2: octave-up crystalline chime layer
+    [1174.66, 1479.98, 1760, 2349.32].forEach((f, j) => tone(f, f * 1.008, 0.3, 'sine', 0.036, 0.18 + j * 0.055));
+  } else if (wTier >= 3) {
+    // ×3+: richer 5-note celestial glissando chord + brief golden shimmer pulse around jar rim
+    [1108.73, 1318.51, 1479.98, 1760, 2217.46, 2637.02].forEach((f, j) => tone(f, f * 1.01, 0.42, j % 2 ? 'sine' : 'triangle', 0.04, 0.14 + j * 0.048));
+    rimPulse = { t: 0.78, max: 0.78, color: '#ffd23f', strength: 0.9 };
+  }
+  haptic('drop');
   let msg, gotShake = false;
   if (!shakeUnlimited()) { if (shakeCharges < SHAKE_MAX) { shakeCharges++; gotShake = true; msg = 'SHAKE +1 ✨'; } else msg = 'WISH CAUGHT ✨ · SHAKES FULL'; updateShakeUI(); }
   else msg = stats.wishes === 1 ? 'MAKE A WISH ✨' : 'WISH CAUGHT ✨ ×' + stats.wishes;
-  if (bonus) {   // wish streak: bigger burst, flourish, modest capped bonus
+  if (bonus) {   // wish streak: bigger burst, flourish, modest capped bonus (unchanged balance)
     if (state === 'playing') addScore(bonus);
-    [1568, 2093, 2637].forEach((f, j) => tone(f, f * 1.01, 0.25, 'triangle', 0.035, 0.26 + j * 0.07));
     msg = 'WISH STREAK ×' + wishStreak + '! +' + bonus + (gotShake ? ' · SHAKE +1' : '');
   }
   toast(msg);
@@ -2545,8 +2729,20 @@ function drawJarBack(c) {
   const g = c.createLinearGradient(0, WALL_TOP, 0, JB);
   g.addColorStop(0, 'rgba(130,170,255,0)'); g.addColorStop(JT / JB, 'rgba(180,210,255,.045)'); g.addColorStop(0.85, 'rgba(120,160,255,.075)'); g.addColorStop(1, 'rgba(150,200,255,.13)');
   c.fillStyle = g; c.fill();
-  // subtle grid + precision inner wall graduation ticks
+  // subtle grid + precision inner wall graduation ticks (+ Beat 4 Singularity Lasting Prestige golden nebula)
   c.save(); jarPath(c, 0); c.closePath(); c.clip();
+  if (singularityPrestige) {
+    const pt = time * 0.22;
+    const pg1 = c.createRadialGradient(WW * (0.48 + 0.16 * Math.sin(pt)), JB * 0.62, 12, WW * 0.5, JB * 0.58, 300);
+    pg1.addColorStop(0, 'rgba(255,216,105,0.16)');
+    pg1.addColorStop(0.45, 'rgba(192,132,252,0.08)');
+    pg1.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = pg1; c.fillRect(JL, JT - 40, JR - JL, JB - JT + 50);
+    const pg2 = c.createRadialGradient(WW * (0.55 - 0.18 * Math.cos(pt * 1.3)), JT + 150, 8, WW * 0.5, JT + 170, 210);
+    pg2.addColorStop(0, 'rgba(255,232,150,0.11)');
+    pg2.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = pg2; c.fillRect(JL, JT - 40, JR - JL, JB - JT + 50);
+  }
   c.strokeStyle = 'rgba(190,215,255,.038)'; c.lineWidth = 1;
   for (let x = JL + 33; x < JR; x += 33) { c.beginPath(); c.moveTo(x, JT); c.lineTo(x, JB); c.stroke(); }
   for (let y = JB - 33; y > JT; y -= 33) { c.beginPath(); c.moveTo(JL, y); c.lineTo(JR, y); c.stroke(); }
@@ -2609,23 +2805,36 @@ function drawJarFront(c) {
   if (mode !== 'zen') { c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2); }
 }
 function drawFlipHud(c) {
-  // gravity compass (top-right inside the jar) + fill meter (top-left)
+  // gravity compass (top-right inside the jar) + fill meter (top-left), frosted on top of bots
   const ang = Math.atan2(gy, gx), cx = JR - 22, cy = ceilY + 22, inv = gdir !== 0;
   c.save(); c.translate(cx, cy);
-  c.fillStyle = inv ? 'rgba(76,232,216,.16)' : 'rgba(255,255,255,.09)';
-  c.strokeStyle = inv ? 'rgba(110,245,232,.55)' : 'rgba(210,230,255,.26)'; c.lineWidth = 1.2;
-  c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(7,11,23,0.78)';
+  c.beginPath(); c.arc(0, 0, 14.5, 0, TAU); c.fill();
+  c.fillStyle = inv ? 'rgba(76,232,216,.18)' : 'rgba(255,255,255,.07)';
+  c.strokeStyle = inv ? 'rgba(110,245,232,.58)' : 'rgba(210,230,255,.28)'; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, 0, 14.5, 0, TAU); c.fill(); c.stroke();
   c.rotate(ang); c.strokeStyle = inv ? '#8ff7ee' : '#fff'; c.fillStyle = inv ? '#8ff7ee' : '#fff'; c.lineWidth = 2.3; c.lineCap = 'round';
   c.beginPath(); c.moveTo(-7, 0); c.lineTo(5, 0); c.stroke(); c.beginPath(); c.moveTo(9, 0); c.lineTo(2.5, -4.5); c.lineTo(2.5, 4.5); c.closePath(); c.fill(); c.restore();
   const f = fillFrac(), k = Math.min(1, f / FILL_MAX), x0 = JL + 12, y0 = ceilY + 12, w = 96;
   c.save();
-  c.fillStyle = 'rgba(255,255,255,.11)'; c.beginPath(); c.roundRect(x0, y0, w, 6, 3); c.fill();
+  // frosted pill behind fill meter so corner stacks never obscure it
+  c.fillStyle = 'rgba(7,11,23,0.72)'; c.strokeStyle = 'rgba(210,230,255,0.16)'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(x0 - 6, y0 - 5, w + 12, 29, 10); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.roundRect(x0, y0, w, 6, 3); c.fill();
   c.fillStyle = k > 0.85 ? `rgba(255,80,100,${0.75 + 0.25 * Math.sin(time * 16)})` : k > 0.65 ? '#ffb340' : '#7ee0c3';
   if (k > 0.005) { c.beginPath(); c.roundRect(x0, y0, Math.max(5, w * k), 6, 3); c.fill(); }
-  c.fillStyle = 'rgba(225,238,255,.68)'; c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'left'; c.fillText('FILL ' + Math.round(k * 100) + '%', x0, y0 + 18);
+  c.fillStyle = 'rgba(232,242,255,.88)'; c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('FILL ' + Math.round(k * 100) + '%', x0, y0 + 18);
+  // frosted status pill to the left of the compass
   const phaseTxt = turnT >= 0 ? 'FLIPPING' : flipHold > 0 ? 'SETTLING' : 'FLIP IN ' + Math.ceil(flipT) + 's';
-  c.textAlign = 'right'; c.fillStyle = inv ? '#9bf7ee' : 'rgba(225,238,255,.72)';
-  c.fillText(GNAMES[gdir] + ' · ' + phaseTxt, cx - 20, cy + 3);
+  const statusStr = GNAMES[gdir] + ' · ' + phaseTxt;
+  c.font = '800 9.5px system-ui,sans-serif';
+  const sw = Math.ceil(c.measureText(statusStr).width) + 18, sh = 20, sx = cx - 19 - sw, sy = cy - sh / 2;
+  c.fillStyle = 'rgba(7,11,23,0.78)';
+  c.strokeStyle = inv ? 'rgba(110,245,232,0.44)' : 'rgba(210,230,255,0.22)'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(sx, sy, sw, sh, sh / 2); c.fill(); c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = inv ? '#9bf7ee' : 'rgba(235,244,255,.92)';
+  c.fillText(statusStr, sx + sw / 2, cy + 0.5);
   c.restore();
   // warning: big pulsing arrow toward the next gravity + countdown
   if (nextDir >= 0 && turnT < 0) {
@@ -2870,7 +3079,6 @@ function render(dt) {
   }
   if (state !== 'editor' && mode === 'classic') drawDanger(c);
   if (state === 'over') drawOverHighlight(c);
-  if (mode === 'flip' && state !== 'editor') drawFlipHud(c);
   // bots + reactive eye tracking & matching-tier excitement
   const fallingBot = bots.find(o => !o.dead && !o.landed && o.age < 1.4);
   const trackX = fallingBot ? fallingBot.x : ax, trackY = fallingBot ? fallingBot.y : DROP_Y;
@@ -2913,6 +3121,7 @@ function render(dt) {
   }
   drawInteraction(c);
   drawJarFront(c);
+  if (mode === 'flip' && state !== 'editor') drawFlipHud(c);
   if (cosmicBloom.t > 0) {
     const bk = cosmicBloom.t / cosmicBloom.max;
     const bell = Math.sin(bk * Math.PI) * cosmicBloom.strength;
@@ -3249,7 +3458,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v35' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v35' : MODES[mode].name.toUpperCase() + ' · v35';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v36' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v36' : MODES[mode].name.toUpperCase() + ' · v36';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -3270,7 +3479,7 @@ function buildModeMenu() {
     const b = document.createElement('button'); b.className = 'modeOpt' + (k === mode ? ' cur' : ''); b.dataset.mode = k; b.style.animationDelay = (30 + i * 50) + 'ms';
     const cv = document.createElement('canvas'); cv.width = 156; cv.height = 156; b.appendChild(cv);
     const pills = (k === 'daily' ? '<span class="mPill date">' + todayLabel() + '</span>' : '') + (k === mode ? '<span class="mPill active">ACTIVE</span>' : '');
-    const bestTxt = (k === 'daily' ? (bst > 0 ? 'TODAY BEST ' + bst : 'FRESH DAILY SEED') : k === 'zen' ? 'BEST SCORE ' + bst : 'BEST ' + bst);
+    const bestTxt = (k === 'daily' ? (bst > 0 ? 'TODAY BEST ' + bst : 'FRESH DAILY SEED') : 'BEST ' + bst);
     b.insertAdjacentHTML('beforeend', '<div class="modeBody"><div class="modeHead"><b>' + MODES[k].name.toUpperCase() + '</b>' + pills + '</div><span>' + MODES[k].tag + '</span><em>' + bestTxt + '</em></div>');
     const c = cv.getContext('2d'), [t, ex, a] = MODE_ICON[k];
     c.fillStyle = k === 'flip' ? 'rgba(60,215,205,.13)' : k === 'zen' ? 'rgba(235,175,110,.13)' : k === 'daily' ? 'rgba(255,210,90,.13)' : 'rgba(150,140,255,.12)'; c.beginPath(); c.arc(78, 78, 70, 0, TAU); c.fill();
@@ -3755,7 +3964,14 @@ window.GrokDrop = {
     setGravity: edSetGravity, setDir: edSetDir, setRest: edSetRest, setMu: edSetMu, setTime: edSetTime, undo: edUndo, save: edSave, load: edLoad, get undoN() { return undoStack.length; }, singularity: edSingularity, interact: edInteract, meteor: edMeteor, toggle: edToggle, pin: edPin, setTier: edSetTier,
     get flags() { return { unlockAll: unlockAll(), hit: edHit, infShake: edInfShake, noOver: edNoOver, hideUI: document.body.classList.contains('hideui') }; }, get dragging() { return !!edDrag; } },
  awe: { get last() { return lastAwe; }, CD: AWE_CD },
- wish: { get streak() { return wishStreak; }, get best() { return stats.bestWishStreak | 0; }, BONUS: WISH_BONUS,
+ get singularityPrestige() { return singularityPrestige; }, set singularityPrestige(v) { singularityPrestige = !!v; },
+  wish: { get streak() { return wishStreak; }, set streak(v) { wishStreak = Math.max(0, v | 0); }, get best() { return stats.bestWishStreak | 0; }, BONUS: WISH_BONUS,
+    spawnLive(x = innerWidth * 0.25, y = innerHeight * 0.22, vx = 520, vy = 220) {
+      spawnShooting(innerWidth, innerHeight, false, null);
+      const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0);
+      if (m) { m.tele = 0; m.x = x; m.y = y; m.vx = vx; m.vy = vy; m.life = 0.22; m.max = 1.6; }
+      return m;
+    },
    spawnCatch() { spawnShooting(innerWidth, innerHeight, false, null); const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0); if (m) catchWish(m, m.x, m.y); return !!m; },
    spawnMiss() { spawnShooting(innerWidth, innerHeight, false, null); const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0); if (m) m.life = m.max; return !!m; } },
  gclip: { get playing() { return !gClip.paused; }, get t() { return gClip.currentTime; }, get ducked() { return gDuck; }, get musicGain() { return pad ? pad.lvl.gain.value : null; } },
