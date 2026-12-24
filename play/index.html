@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v37</title>
+<title>Grok Drop · v38</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -264,7 +264,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v37</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v38</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -667,7 +667,8 @@ function randTier(max) {
 function makeBot(t, x, y, a = 0) {
   const R = TIERS[t].r;
   const b = { id: nextId++, t, x, y, px: x, py: y, vx: 0, vy: 0, r: R, R, a, w: 0, age: 0, mcd: 0,
-    happy: 0, blink: 1 + Math.random() * 4, blinkT: 0, landed: false, dead: false, lx: 0, ly: 0,
+    happy: 0, blink: 2.5 + Math.random() * 4.5, blinkT: 0, restT: 0, monoT: 2.2 + Math.random() * 3.5, monoGlint: 0, zzzT: 1.5 + Math.random() * 2.5,
+    landed: false, dead: false, lx: 0, ly: 0,
     expr: null, exprT: 0, pop: 0, look: null, wink: 0, blush: 0, pvy: 0 };
   initBody(b); return b;
 }
@@ -1794,11 +1795,19 @@ function closeness(list, top = topReached) {   // merges still needed for the ne
   const two = list.filter(b => b.t === top).length >= 2;
   return { next: top + 1, merges: two ? 1 : null, value: have / need, pieces };
 }
-function shareText(info = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode }) {
+const MODE_EMOJI = { classic: '🌌', daily: '📅', flip: '🌀', zen: '🌙' };
+function shareText(info = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry }) {
   const row = TIERS.map((T, i) => i <= info.top ? TIER_EMOJI[i] : '▫️').join('');
+  const mEmoji = MODE_EMOJI[info.mode] || '🌌';
   const mTag = info.mode === 'daily' ? 'Daily ' + todayLabel().replace(/([A-Z])([A-Z]+)/, (_, a, b) => a + b.toLowerCase()) : MODES[info.mode].name;
   const ch = Math.max(1, info.chain || runBestChain || 1);
-  return `Grok Drop · ${mTag}\nScore ${info.score}${info.best ? ' (best ' + info.best + ')' : ''} · Chain ×${ch} · ${info.merges} merges\n${row}\nPeak Bot: ${TIERS[info.top].name}\n${SHARE_URL}`;
+  const flair = [];
+  if (info.singularity) flair.push('★ SINGULARITY');
+  if (info.dapper) flair.push('🎩 DAPPER');
+  const wCount = info.wishes | 0;
+  if (wCount > 0) flair.push('☄️ WISH ×' + wCount);
+  const flairLine = flair.length ? '\n' + flair.join(' · ') : '';
+  return `${mEmoji} Grok Drop · ${mTag}\nScore ${info.score}${info.best ? ' (best ' + info.best + ')' : ''} · Chain ×${ch} · ${info.merges} merges\n${row}\nPeak Bot: ${TIERS[info.top].name}${flairLine}\n${SHARE_URL}`;
 }
 let shareResetT = 0;
 function flashShareCopied() {
@@ -1824,7 +1833,7 @@ function gameOver() {
   const isBest = !tainted && score > runBest && score > 0;
   if (!tainted && score > best) { best = score; store(bestKey(), best); }
   const cl = closeness(bots);
-  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, next: cl.next, need: cl.merges };
+  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, next: cl.next, need: cl.merges };
   const list = bots.slice().sort((a, b) => a.y - b.y), per = Math.min(40, 600 / Math.max(1, list.length));   // all pops within 0.6 s
   const F = OVER_FREEZE * 1000, rid = runId;
   list.forEach((b, i) => setTimeout(() => {
@@ -2354,6 +2363,18 @@ function drawBot(c, t, x, y, r, o = {}) {
     c.strokeStyle = '#ffd23f'; c.lineWidth = Math.max(0.05, 1.8 / r);
     c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(mx - mr * 0.36, my - mr * 0.36, mr * 0.2, 0, TAU); c.fill();
+    if (o.monoGlint > 0 && o.monoGlint < 1) {
+      const mg = o.monoGlint, ma = Math.sin(mg * Math.PI);
+      c.save(); c.beginPath(); c.arc(mx, my, mr * 0.92, 0, TAU); c.clip();
+      const sw = (mg * 2 - 1) * mr * 1.65;
+      c.translate(mx + sw, my + sw * 0.45); c.rotate(-Math.PI / 4);
+      c.fillStyle = 'rgba(255,250,210,' + (0.85 * ma) + ')';
+      c.fillRect(-mr * 0.26, -mr * 1.5, mr * 0.52, mr * 3.0);
+      c.restore();
+      const spR = mr * 0.62 * ma, sx0 = mx + mr * 0.58, sy0 = my - mr * 0.58;
+      c.fillStyle = 'rgba(255,248,200,' + (0.95 * ma) + ')';
+      c.beginPath(); c.moveTo(sx0, sy0 - spR); c.quadraticCurveTo(sx0, sy0, sx0 + spR, sy0); c.quadraticCurveTo(sx0, sy0, sx0, sy0 + spR); c.quadraticCurveTo(sx0, sy0, sx0 - spR, sy0); c.quadraticCurveTo(sx0, sy0, sx0, sy0 - spR); c.fill();
+    }
     c.strokeStyle = 'rgba(255,225,130,.8)'; c.lineWidth = Math.max(0.026, 1 / r);
     c.beginPath(); c.moveTo(mx + mr * 0.86, my + mr * 0.42); c.quadraticCurveTo(mx + mr * 1.55, my + mr * 1.45, mx + mr * 1.05, my + mr * 2.35); c.stroke();
     // Curled British handlebar moustache sitting cleanly above Harry's smile
@@ -2675,19 +2696,35 @@ function hitMeteor(cx, cy, touch) {
   }
   return false;
 }
+function wishClampX(cx, maxR) {
+  let minX = maxR + 12, maxX = innerWidth - maxR - 12;
+  const hudEl = $('hud'), ladEl = $('ladderWrap');
+  if (hudEl) {
+    const hr = hudEl.getBoundingClientRect();
+    if (hr.width > 0 && hr.height > 150 && hr.right < innerWidth * 0.45) minX = Math.max(minX, hr.right + maxR + 8);
+  }
+  if (ladEl) {
+    const lr = ladEl.getBoundingClientRect();
+    if (lr.width > 0 && lr.height > 150 && lr.left > innerWidth * 0.55) maxX = Math.min(maxX, lr.left - maxR - 8);
+  }
+  if (minX > maxX) return (minX + maxX) * 0.5;
+  return Math.max(minX, Math.min(maxX, cx));
+}
 function catchWish(m, cx, cy) {
   m.life = m.max; m.caught = true; shWish++; stats.wishes = (stats.wishes | 0) + 1;
   if (state === 'playing') runWishes++;
   wishStreak++; if (wishStreak > (stats.bestWishStreak | 0)) stats.bestWishStreak = wishStreak; saveStats();
   const sk = Math.min(wishStreak, 5), bonus = wishStreak >= 2 ? WISH_BONUS[sk] : 0;
   const wTier = wishStreak >= 3 ? 3 : wishStreak === 2 ? 2 : 1;
-  WISH_BURSTS.push({ x: cx, y: cy, t: 0, max: wTier >= 3 ? 0.85 : wTier === 2 ? 0.68 : 0.55, tier: wTier, label: wishStreak >= 2 ? 'WISH ×' + wishStreak : '' });
+  const maxR = wTier >= 3 ? 116 : wTier === 2 ? 96 : 82;
+  const bx = wishClampX(cx, maxR), by = Math.max(96, Math.min(innerHeight - 96, cy));
+  WISH_BURSTS.push({ x: bx, y: by, t: 0, max: wTier >= 3 ? 0.85 : wTier === 2 ? 0.68 : 0.55, tier: wTier, label: wishStreak >= 2 ? 'WISH ×' + wishStreak : '' });
   const prismCols = ['103,232,249', '192,132,252', '255,150,220', '255,218,125', '255,250,225'];
   for (let i = 0; i < 28 + (bonus ? 14 * sk : 0); i++) {
     const p = SPARKS.find(q => q.life <= 0); if (!p) break;
     const a = Math.random() * TAU, v = 55 + Math.random() * (wTier >= 3 ? 250 : wTier === 2 ? 215 : 185);
     const tint = wTier >= 3 ? prismCols[i % prismCols.length] : wTier === 2 ? (i % 3 === 0 ? '103,232,249' : '255,218,125') : (i % 4 ? '255,218,125' : '255,250,225');
-    Object.assign(p, { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.65 + Math.random() * 0.75, tint, diamond: wTier >= 3 && i % 2 === 0, sz: 4.5 + Math.random() * 3.5 });
+    Object.assign(p, { x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.65 + Math.random() * 0.75, tint, diamond: wTier >= 3 && i % 2 === 0, sz: 4.5 + Math.random() * 3.5 });
   }
   ensureAudio();
   // ×1: crisp D-maj9 harp arpeggio
@@ -3175,8 +3212,26 @@ function render(dt) {
     const popS = b.spawnFx > 0 ? 1 + 0.14 * Math.sin(Math.PI * (1 - b.spawnFx / SPAWN_FX)) : 1;   // merge pop: drawing only
     const br = (b.landed && sp < 25 && !REDUCED_MOTION) ? Math.sin(time * 2.4 + b.id * 1.7) * 0.012 : 0;   // subtle organic breathing when resting
     const exBounce = b.exciteK > 0.05 ? Math.sin(time * 14 + b.id) * 0.03 * b.exciteK : 0;
+    const blinkK = b.blinkT > 0 && ex !== 'shock' && ex !== 'awe' && (b.exciteK || 0) < 0.3 ? Math.sin(Math.min(1, b.blinkT / 0.15) * Math.PI) : 0;
+    const mg = b.monoGlint > 0 ? 1 - b.monoGlint / 0.18 : 0;
     drawBot(c, b.t, b.x + jit, b.y, b.r * popS, { a: b.a, lx: b.lx, ly: b.ly, sx: 1 + pp + br - exBounce + ang * 0.05, sy: 1 - pp - br + exBounce + ang * 0.05,
-      awe: b.aweK || 0, excited: b.exciteK || 0, blink: b.blinkT > 0 && ex !== 'shock' && ex !== 'awe' && (b.exciteK || 0) < 0.3 ? 1 : 0, happy: b.happy > 0 ? 1 : 0, expr: ex, wink: b.wink, blush: b.blush, sweat: nv > 0.35 ? nv : 0, t: time + b.id, glint: b.glint, anger: ang });
+      awe: b.aweK || 0, excited: b.exciteK || 0, blink: blinkK, happy: b.happy > 0 ? 1 : 0, expr: ex, wink: b.wink, blush: b.blush, sweat: nv > 0.35 ? nv : 0, t: time + b.id, glint: b.glint, monoGlint: mg, anger: ang });
+    // Tier 9-11 (Nebula / Luna / Grok) gentle orbiting stardust motes
+    if (b.t >= 8 && b.landed && !REDUCED_MOTION) {
+      const mCount = b.t === 10 ? 5 : b.t === 9 ? 4 : 3;
+      const mCols = b.t === 10 ? ['#ffd23f', '#ffffff', '#67e8f9'] : b.t === 9 ? ['#dbeafe', '#fef08a', '#c4d2ea'] : ['#e8b4ff', '#7de8ff', '#ffd6f5'];
+      c.save();
+      for (let j = 0; j < mCount; j++) {
+        const angM = time * (0.55 + j * 0.11) + b.id * 1.9 + j * (TAU / mCount);
+        const radM = b.r * (1.15 + 0.08 * Math.sin(time * 1.4 + j * 2.1 + b.id));
+        const mx = b.x + Math.cos(angM) * radM, my = b.y + Math.sin(angM) * radM;
+        const tw = 0.4 + 0.45 * (0.5 + 0.5 * Math.sin(time * 3.1 + j * 1.7 + b.id));
+        const sz = (b.t === 10 ? 3.8 : 3.0) * (0.75 + 0.35 * tw);
+        c.globalAlpha = tw * 0.78; c.fillStyle = mCols[j % mCols.length];
+        c.beginPath(); c.moveTo(mx, my - sz); c.quadraticCurveTo(mx, my, mx + sz, my); c.quadraticCurveTo(mx, my, mx, my + sz); c.quadraticCurveTo(mx, my, mx - sz, my); c.quadraticCurveTo(mx, my, mx, my - sz); c.fill();
+      }
+      c.restore();
+    }
     c.globalAlpha = 1;
   }
   // pre-merge magnetic snap pairs gliding cleanly into their midpoint
@@ -3231,6 +3286,7 @@ function render(dt) {
     else if (p.type === 'shock') { c.strokeStyle = p.color; c.globalAlpha = (1 - k) * 0.85; c.lineWidth = 8.5 * (1 - k) + 1; c.beginPath(); c.arc(p.x, p.y, p.r * Math.sqrt(k), 0, TAU); c.stroke(); }
     else if (p.type === 'star') { c.globalAlpha = 1 - k; c.fillStyle = p.color; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); const s = p.size * (1.25 - k * 0.65); c.beginPath(); c.moveTo(0, -s); c.quadraticCurveTo(0, 0, s, 0); c.quadraticCurveTo(0, 0, 0, s); c.quadraticCurveTo(0, 0, -s, 0); c.quadraticCurveTo(0, 0, 0, -s); c.fill(); c.restore(); }
     else if (p.type === 'spark') { c.globalAlpha = 1 - k; c.fillStyle = p.color; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); const s = p.size * 1.6; c.fillRect(-s, -0.6, s * 2, 1.2); c.fillRect(-0.6, -s, 1.2, s * 2); c.restore(); }
+    else if (p.type === 'zzz') { c.save(); c.globalAlpha = Math.sin(k * Math.PI) * 0.72; c.fillStyle = p.color; c.font = `italic 800 ${p.size * (0.85 + k * 0.35)}px system-ui,-apple-system,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('z', p.x, p.y); c.restore(); }
     else { c.globalAlpha = 1 - k; c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size * (1 - k * 0.5), 0, TAU); c.fill(); }
   }
   c.globalAlpha = 1;
@@ -3530,7 +3586,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v37' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v37' : MODES[mode].name.toUpperCase() + ' · v37';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v38' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v38' : MODES[mode].name.toUpperCase() + ' · v38';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -3944,8 +4000,23 @@ function update(dt) {
   const dz = state === 'playing' && !finale ? danger01() : 0;
   for (const b of bots) if (TIERS[b.t].luna) lunaTick(b, dt); else if (TIERS[b.t].nebula) nebulaTick(b, dt);
   for (const b of bots) {
-    b.blink -= dt; if (b.blink < 0) { b.blinkT = 0.12; b.blink = 2 + Math.random() * 5; }
-    if (b.blinkT > 0) b.blinkT -= dt; if (b.happy > 0) b.happy -= dt;
+    b.blink -= dt; if (b.blink < 0) { b.blinkT = 0.15; b.blink = 3 + Math.random() * 4; }
+    if (b.blinkT > 0) b.blinkT = Math.max(0, b.blinkT - dt); if (b.happy > 0) b.happy -= dt;
+    const resting = b.landed && Math.hypot(b.vx, b.vy) < 18;
+    b.restT = resting ? (b.restT || 0) + dt : 0;
+    // Dapper Harry occasional 180ms diagonal white-gold monocle gleam
+    if (b.t === 4 && dapperHarry) {
+      if (b.monoGlint > 0) b.monoGlint = Math.max(0, b.monoGlint - dt);
+      else { b.monoT = (b.monoT ?? 2.5) - dt; if (b.monoT <= 0) { b.monoGlint = 0.18; b.monoT = 3.2 + Math.random() * 3.8; } }
+    } else b.monoGlint = 0;
+    // Nimbus sleepy 'z' drift when peacefully settled near the bottom for >8s
+    if (b.t === 6 && b.restT > 8 && b.y > JT + (JB - JT) * 0.42 && state === 'playing' && !REDUCED_MOTION) {
+      b.zzzT = (b.zzzT ?? 1.8) - dt;
+      if (b.zzzT <= 0) {
+        b.zzzT = 3.6 + Math.random() * 3.2;
+        particles.push({ type: 'zzz', x: b.x + b.r * 0.35, y: b.y - b.r * 0.65, vx: 6 + Math.random() * 6, vy: -22 - Math.random() * 8, life: 0, max: 1.9, size: 11 + Math.random() * 3, color: 'rgba(210,232,255,0.82)', ph: Math.random() * TAU });
+      }
+    }
     if (b.exprT > 0) { b.exprT -= dt; if (b.exprT <= 0) b.expr = null; }
     if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 1.6);
     if (b.look && (b.look.t -= dt) <= 0) b.look = null;
@@ -3979,7 +4050,8 @@ function update(dt) {
   if (finale) updateFinale(dt);
   for (const p of particles) {
     p.life += dt;
-    if (p.type !== 'ring' && p.type !== 'shock' && p.type !== 'bloom') { p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.vx *= Math.exp(-2.5 * dt); p.vy *= Math.exp(-1.2 * dt); }
+    if (p.type === 'zzz') { p.x += (p.vx + Math.sin(p.life * 3.2 + (p.ph || 0)) * 10) * dt; p.y += p.vy * dt; }
+    else if (p.type !== 'ring' && p.type !== 'shock' && p.type !== 'bloom') { p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.vx *= Math.exp(-2.5 * dt); p.vy *= Math.exp(-1.2 * dt); }
   }
   particles = particles.filter(p => p.life < p.max);
   for (const f of floats) f.life += dt; floats = floats.filter(f => f.life < f.max);
@@ -4041,7 +4113,7 @@ window.GrokDrop = {
     get flags() { return { unlockAll: unlockAll(), hit: edHit, infShake: edInfShake, noOver: edNoOver, hideUI: document.body.classList.contains('hideui') }; }, get dragging() { return !!edDrag; } },
  awe: { get last() { return lastAwe; }, CD: AWE_CD },
  get singularityPrestige() { return singularityPrestige; }, set singularityPrestige(v) { singularityPrestige = !!v; },
-  wish: { get streak() { return wishStreak; }, set streak(v) { wishStreak = Math.max(0, v | 0); }, get best() { return stats.bestWishStreak | 0; }, BONUS: WISH_BONUS,
+  wish: { get streak() { return wishStreak; }, set streak(v) { wishStreak = Math.max(0, v | 0); }, get best() { return stats.bestWishStreak | 0; }, get bursts() { return WISH_BURSTS; }, get runWishes() { return runWishes; }, set runWishes(v) { runWishes = Math.max(0, v | 0); }, BONUS: WISH_BONUS,
     spawnLive(x = innerWidth * 0.25, y = innerHeight * 0.22, vx = 520, vy = 220) {
       spawnShooting(innerWidth, innerHeight, false, null);
       const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0);
