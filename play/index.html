@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#030308">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v30</title>
+<title>Grok Drop · v31</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -19,7 +19,13 @@
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .panel{background:linear-gradient(165deg,rgba(15,19,34,.74),rgba(7,9,18,.68));border:1px solid rgba(180,210,255,.16);border-radius:20px;
     box-shadow:0 0 0 1px rgba(0,0,0,.48),0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(120,170,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  #hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;margin:6px 8px 0}
+  #hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 4px 12px;margin:4px 8px 10px}
+  .best{position:relative}
+  .best.newbest-flash .val{color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.95),0 0 28px rgba(255,190,40,.6);animation:nbShimmer 1.4s ease-out}
+  .best .nb-pill{position:absolute;left:0;top:-12px;font-size:8px;font-weight:900;letter-spacing:1.2px;color:#050712;background:linear-gradient(90deg,#ffe066,#ffb830,#fff0a6);padding:1px 6px;border-radius:999px;box-shadow:0 0 12px rgba(255,210,63,.85);opacity:0;pointer-events:none;white-space:nowrap}
+  .best.newbest-flash .nb-pill{animation:nbPill 2.1s ease-out forwards}
+  @keyframes nbShimmer{0%{transform:scale(1)}20%{transform:scale(1.24)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes nbPill{0%{opacity:0;transform:translateY(4px) scale(.7)}14%{opacity:1;transform:translateY(-2px) scale(1.08)}26%{transform:translateY(0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
   .stat{display:flex;flex-direction:column;min-width:64px}
   .scoreStat{position:relative}
   #comboMeter{position:absolute;left:100%;top:50%;width:38px;height:38px;margin:-19px 0 0 2px;display:none;pointer-events:none;z-index:2}
@@ -50,7 +56,7 @@
   #ladderWrap{margin:0 8px 6px;padding:4px 8px}
   #ladder{display:block;width:100%;height:40px}
   #side{display:none}
-  #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);pointer-events:none;font-weight:900;font-size:clamp(18px,6.4vw,30px);letter-spacing:3px;width:max-content;max-width:92%;text-align:center;white-space:normal;color:#fff;
+  #toast{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);pointer-events:none;font-weight:900;font-size:clamp(18px,6.4vw,30px);letter-spacing:3px;width:max-content;max-width:92%;text-align:center;white-space:normal;color:#fff;
     text-shadow:0 0 10px rgba(255,255,255,.9),0 0 30px rgba(140,180,255,.8);opacity:0}
   #toast.show{animation:toast 1.8s ease-out forwards}
   @keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
@@ -72,7 +78,8 @@
   .card button:active{transform:scale(.95)}
   .hint{font-size:12px;color:rgba(255,255,255,.45);margin-top:12px}
   #collection{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;font-family:inherit;touch-action:pan-y;
-    background:radial-gradient(ellipse at 50% -15%,rgba(140,110,255,.28),transparent 55%),radial-gradient(ellipse at 50% 125%,rgba(255,170,80,.14),transparent 60%),rgba(4,4,11,.95)}
+    background:radial-gradient(ellipse at 50% -15%,rgba(140,110,255,.20),transparent 55%),radial-gradient(ellipse at 50% 125%,rgba(255,170,80,.09),transparent 60%),rgba(2,3,9,.985);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   #collection.hidden{display:none}
   body.colopen #paused{visibility:hidden}
   #collection{animation:colIn .32s cubic-bezier(.2,.9,.3,1.15)}
@@ -188,9 +195,9 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v30</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v31</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
-    <div class="stat best"><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
+    <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
     <div class="btns">
       <button class="iconbtn" id="modeBtn" aria-label="Game modes" title="Game modes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg></button>
@@ -504,7 +511,9 @@ const scoreEl = $('score'), bestEl = $('best'), toastEl = $('toast');
 const overEl = $('over'), pausedEl = $('paused'), muteBtn = $('muteBtn'), pauseBtn = $('pauseBtn');
 
 // ================================================================ state
-let bots = [], particles = [], floats = [];
+let bots = [], particles = [], floats = [], snapMerges = [];
+let hitStop = 0, rimPulse = { t: 0, max: 0.55, color: '#ffd23f', strength: 0 };
+let shownScore = 0, newBestFlashed = false, aimCancel = false;
 let nextId = 1, score = 0, best = 0;
 try { best = +(localStorage.getItem(MODES[mode].best) || 0) || 0; } catch (e) {}
 let curTier = 0, nextTier = 0, topReached = 0;
@@ -596,6 +605,7 @@ const sfx = {
     const wv = waves[tier % waves.length], v = wv === 'square' || wv === 'sawtooth' ? 0.06 : 0.22;
     tone(base, base * 2, 0.08, wv, v); tone(base * 1.5, base * 1.5, 0.16, 'sine', 0.14, 0.05); tone(base * 0.5, base * 0.75, 0.2, 'sine', 0.2);
     noise(0.05, 2000 + tier * 300, 0.08);
+    if (tier >= 5) { tone(84, 40, 0.24, 'sine', 0.26); tone(126, 62, 0.16, 'triangle', 0.08); }   // Tier 6+ warm sub-bass thump
     if (TIERS[tier] && TIERS[tier].nebula) { [784, 1175, 1568, 2349].forEach((f, j) => tone(f, f * 1.006, 1.2 - j * 0.2, 'sine', 0.045, j * 0.07)); tone(392, 396, 1.4, 'triangle', 0.025); }   // Nebula: shimmering ethereal chime
     if (TIERS[tier] && TIERS[tier].luna) { [1046, 1568, 2093].forEach((f, j) => tone(f, f, 1.1 - j * 0.2, 'sine', 0.06 - j * 0.012, j * 0.05)); tone(523, 523, 1.2, 'triangle', 0.03); }   // Luna: soft bell
   },
@@ -687,7 +697,29 @@ function burst(x, y, color, n, speed, size = 3) {
     particles.push({ type: Math.random() < 0.3 ? 'spark' : 'dot', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.5 + Math.random() * 0.5, size: size * (0.6 + Math.random() * 0.8), color, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12, g: 500 }); }
 }
 function ring(x, y, r, color, max = 0.45) { particles.push({ type: 'ring', x, y, r, life: 0, max, color }); }
-function floatText(x, y, text, size, color, max = 1.1) { const f = { x, y, text, size, color, life: 0, max }; floats.push(f); return f; }
+function floatText(x, y, text, size, color, max = 1.1) {
+  if (text === 'NEW!') {
+    const prev = floats.find(o => o.text === 'NEW!' && o.life < 0.55);
+    if (prev) { prev.life = 0; prev.x = (prev.x + x) * 0.5; prev.y = Math.min(prev.y, y); prev.pop = true; return prev; }
+  }
+  let fx = Math.max(JL + 38, Math.min(JR - 38, x)), fy = y;
+  for (let tries = 0; tries < 6; tries++) {
+    let hit = null;
+    for (const o of floats) {
+      if (o.life > o.max * 0.78) continue;
+      const oy = o.y - (o.life / o.max) * 40;
+      const minDy = Math.max(24, (o.size + size) * 0.72);
+      if (Math.abs(o.x - fx) < 72 && Math.abs(oy - fy) < minDy) { hit = o; break; }
+    }
+    if (!hit) break;
+    fy -= Math.max(26, (hit.size + size) * 0.76);
+    if (fy < JT + 22) {
+      fy = Math.max(JT + 22, y - 14 * (tries % 3));
+      fx = Math.max(JL + 42, Math.min(JR - 42, x + ((tries & 1) ? 44 : -44)));
+    }
+  }
+  const f = { x: fx, y: fy, text, size, color, life: 0, max }; floats.push(f); return f;
+}
 let toastTimer = 0, toastUntil = 0; const toastQ = [];
 function toastQueued(t) {   // waits for the current toast (e.g. NEW BOT) to finish, never overlaps it
   const now = performance.now(); if (now >= toastUntil && !toastQ.length) return toast(t);
@@ -695,9 +727,17 @@ function toastQueued(t) {   // waits for the current toast (e.g. NEW BOT) to fin
 }
 function toast(t) { toastUntil = performance.now() + 1900; toastEl.textContent = t; toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900); }
 function addScore(n) {
-  score += n; scoreEl.textContent = score;
-  scoreEl.classList.add('bump'); setTimeout(() => scoreEl.classList.remove('bump'), 120);
-  if (!tainted && score > best) { best = score; bestEl.textContent = best; store(bestKey(), best); }
+  score += n;
+  if (n >= 16) { scoreEl.classList.add('bump'); setTimeout(() => scoreEl.classList.remove('bump'), 130); }
+  if (!tainted && score > best) {
+    best = score; bestEl.textContent = best; store(bestKey(), best);
+    if (!newBestFlashed && runBest > 0) {
+      newBestFlashed = true;
+      const bs = $('bestStat');
+      if (bs) { bs.classList.remove('newbest-flash'); void bs.offsetWidth; bs.classList.add('newbest-flash'); setTimeout(() => bs.classList.remove('newbest-flash'), 2200); }
+      [659, 880, 1175].forEach((f, i) => tone(f, f * 1.01, 0.18, 'triangle', 0.08, i * 0.055));
+    }
+  }
 }
 
 // ================================================================ physics (rigid bodies, real shapes)
@@ -1121,7 +1161,11 @@ function step(dt) {
     // (skipped during a shake: the jolts are meant to lift the pile; the raised SHAKE_MAX_UP cap still applies)
     if (shakeT <= 0) for (const b of bots) { if (b.sleep || b.dead || !b.nc) continue; const up = 30 + 0.15 * Math.max(0, b.vdown), va = -(b.vx * gx + b.vy * gy); if (va > up) { b.vx += (va - up) * gx; b.vy += (va - up) * gy; } }
   }
-  for (let k = 0; k < merges.length; k += 2) doMerge(merges[k], merges[k + 1]);
+  for (let k = 0; k < merges.length; k += 2) {
+    const A = merges[k], B = merges[k + 1];
+    if (A.t === TOP) doMerge(A, B);
+    else snapMerges.push({ a: A, b: B, ax: A.x, ay: A.y, bx: B.x, by: B.y, t: 0, dur: 0.048 });
+  }
   if (merges.length) { bots = bots.filter(b => !b.dead); wakeAll(); }
   // sleeping: settled bots freeze (no creep, no wall-climb); fast movers wake what they touch,
   // and a sleeper that lost all its contacts wakes up and falls.
@@ -1285,7 +1329,30 @@ function doMerge(a, b) {
     burst(x, y - T.r, T.grok ? '#ffffff' : T.c, 30, 380, 3); burst(x, y - T.r, '#ffd23f', 16, 320, 2.5);
     floatText(x, y - T.r - 26, 'NEW!', 22, '#ffd23f', 1.4); sfx.unlock(); haptic('unlock');
   } else if (nt > topReached) { topReached = nt; drawLadder(); }
-  if (combo >= 2) { comboStep(); floatText(x + T.r * 0.6, y - T.r * 0.9, 'x' + combo, 18 + Math.min(combo, 6) * 3, '#ffd23f', 0.9); shake = Math.max(shake, Math.min(3 + combo * 2, 14)); floats = floats.filter(f => !f.combo); const f = floatText(WW / 2, JT + 145, 'COMBO x' + combo, 24 + Math.min(combo, 6) * 3, '#ffffff'); f.combo = true; }
+  if (nt >= 4 || combo >= 3) {
+    hitStop = Math.max(hitStop, (nt >= 6 || combo >= 4) ? 0.035 : 0.028);
+    const dxp = b.x - a.x, dyp = b.y - a.y, dp = Math.hypot(dxp, dyp) || 1;
+    const pAmp = (nt >= 6 || combo >= 4) ? 4.8 : 3.4;
+    nudge = { x: (dxp / dp) * pAmp, y: Math.min(-1.5, (dyp / dp) * pAmp - 1.5), t: 0.18 };
+  }
+  if (nt >= 3) {
+    for (const o of bots) {
+      if (o === nb || o.dead || o.anger > 0) continue;
+      if (Math.hypot(o.x - x, o.y - y) < (T.r + o.r) * 2.55) {
+        react(o, 'shock', 0.42);
+        o.look = { x, y, t: 0.45, ease: true };
+      }
+    }
+  }
+  if (combo >= 2) {
+    rimPulse = { t: 0.55, max: 0.55, color: T.grok ? '#ffffff' : T.c, strength: Math.min(1, 0.48 + combo * 0.16) };
+    comboStep();
+    floatText(x + T.r * 0.6, y - T.r * 0.9, 'x' + combo, 18 + Math.min(combo, 6) * 3, '#ffd23f', 0.9);
+    shake = Math.max(shake, Math.min(3 + combo * 2, 14));
+    floats = floats.filter(f => !f.combo);
+    const f = floatText(WW / 2, JT + 152, 'COMBO x' + combo, 24 + Math.min(combo, 6) * 3, '#ffffff');
+    f.combo = true;
+  }
   if (T.grok) { flash = 0.7; shake = 16; sfx.grok(); particles.push({ type: 'shock', x, y, r: 420, life: 0, max: 0.9, color: '#ffffff' }); burst(x, y, '#ffffff', 50, 520, 3.5); groksAwe(nb); }
 }
 // everyone else turns to stare at a freshly merged Grok (visual only; cooldown so back-to-back Groks don't spam it)
@@ -1427,7 +1494,7 @@ function drop() {
   dropQ = false;
   const b = makeBot(curTier, clampAim(aimX), DROP_Y, 0); b.vy = 120; b.chain = ++dropSeq; stat('dropped', b.t); react(b, 'happy', 0.7); b.pop = 0.5;
   bots.push(b);
-  curTier = nextTier; nextTier = randTier(); drawNext();
+  curTier = nextTier; nextTier = randTier(); drawNext(); drawLadder();
   dropCD = DROP_CD; readyAnim = 0; sfx.drop(); haptic('drop');
   return true;
 }
@@ -1476,6 +1543,7 @@ function gameOver() {
     if (state !== 'over') state = 'over';
     overEl.classList.remove('hidden');
     try {
+    shownScore = score; scoreEl.textContent = score;
     $('finalScore').textContent = score; $('finalBest').textContent = best; $('overMode').textContent = (tainted ? 'EDITOR RUN · ' : '') + MODES[mode].name.toUpperCase();
     $('newBest').textContent = isBest ? '★ NEW BEST ★' : (tainted ? 'EDITOR RUN · BEST NOT SAVED' : '');
     $('overTop').textContent = 'Biggest bot: ' + TIERS[topReached].name;
@@ -1490,7 +1558,7 @@ function gameOver() {
 function restart() {
   wishStreak = 0;
   pendingRet = null; slapCD.clear(); slapLog = []; runId++; shakeCharges = 1; shakeT = shakeCalm = shakeCD = 0;
-  bots = []; particles = []; floats = []; finale = null; finEnd = null; interT = 3; inter = null;
+  bots = []; particles = []; floats = []; snapMerges = []; hitStop = 0; rimPulse.t = 0; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; interT = 3; inter = null;
   score = 0; dangerT = 0; dropQ = false; runMerges = 0; overT = -1; overBot = dangerBot = null; overInfo = null; combo = 0; comboT = 9; shake = 0; flash = 0; aiming = false; dropCD = 0.2; topReached = 0;
   gx = 0; gy = 1; gdir = 0; gTo = 0; turnT = -1; flipT = FLIP_EVERY; nextDir = -1; flipHold = 0; flips = 0; tilt = 0; tiltKick = 0; zenT = 0; zenCleared = 0;
   if (layoutPending()) { applyLayout(wantOff, wantWide); resize(); } layHinted = false;
@@ -1657,22 +1725,35 @@ function editorTap(p) {
 
 // ================================================================ input
 function toWorld(e) { const rect = canvas.getBoundingClientRect(); return { x: (e.clientX - rect.left - view.ox) / view.scale, y: (e.clientY - rect.top - view.oy) / view.scale }; }
+function inCancelZone(e) {
+  const rect = canvas.getBoundingClientRect();
+  return e.clientY < rect.top + 8 || toWorld(e).y < WALL_TOP - 8;
+}
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); ensureAudio();
   if (modalOpen) return;
-  if (state === 'playing' && hitMeteor(e.clientX, e.clientY, e.pointerType === 'touch')) { aiming = false; return; }   // wish: tap consumed
+  if (state === 'playing' && hitMeteor(e.clientX, e.clientY, e.pointerType === 'touch')) { aiming = false; aimCancel = false; return; }   // wish: tap consumed
   if (state === 'editor') { edDown(e); return; }
   if (state !== 'playing') return;
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  aiming = true; aimX = toWorld(e).x;
+  aiming = true; aimCancel = inCancelZone(e); aimX = toWorld(e).x;
 });
 canvas.addEventListener('pointermove', e => {
   e.preventDefault();
   if (state === 'editor') { hoverW = e.pointerType === 'mouse' ? toWorld(e) : null; edMove(e); return; }
-  if (state === 'playing' && !modalOpen && (aiming || e.pointerType === 'mouse')) aimX = toWorld(e).x;
+  if (state === 'playing' && !modalOpen && (aiming || e.pointerType === 'mouse')) {
+    aimX = toWorld(e).x;
+    if (aiming) aimCancel = inCancelZone(e);
+  }
 });
 canvas.addEventListener('pointerleave', () => { hoverW = null; });
-function endPointer(e, cancel) { if (aiming) { aiming = false; if (!cancel) { aimX = toWorld(e).x; drop(); } } }
+function endPointer(e, cancel) {
+  if (aiming) {
+    const cancelled = cancel || aimCancel || inCancelZone(e);
+    aiming = false; aimCancel = false;
+    if (!cancelled) { aimX = toWorld(e).x; drop(); }
+  }
+}
 canvas.addEventListener('pointerup', e => { e.preventDefault(); if (state === 'editor') edUp(); endPointer(e, false); });
 canvas.addEventListener('pointercancel', e => { if (state === 'editor') edUp(); endPointer(e, true); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1831,7 +1912,8 @@ function drawBot(c, t, x, y, r, o = {}) {
   const happy = ex === 'happy' || ex === 'cheer' || ex === 'squint' ? 1 : 0;
   const lidBase = ex === 'yawn' ? 0.7 : ex === 'hurt' ? 0.4 : ex === 'shock' ? 0 : ex === 'annoyed' ? 0.45 : ex === 'nervous' ? 0 : ex === 'smug' || ex === 'smirk' ? 0.4 : (ex ? 0 : T.lid || 0);
   const blink = Math.max(o.blink || 0, lidBase);
-  const aw = o.awe != null ? o.awe : ex === 'awe' ? 1 : 0, esc = (ex === 'shock' ? 1.15 : 1) * (1 + 0.3 * aw);
+  const exc = o.excited || 0;
+  const aw = o.awe != null ? o.awe : ex === 'awe' ? 1 : 0, esc = (ex === 'shock' ? 1.15 : 1) * (1 + 0.3 * aw + 0.16 * exc);
   const ew = 0.15 * ez * esc, eh = 0.36 * ez * esc * (1 - 0.88 * blink);
   c.fillStyle = T.eye; c.strokeStyle = T.eye;
   for (const side of [-1, 1]) {
@@ -1857,8 +1939,16 @@ function drawBot(c, t, x, y, r, o = {}) {
       c.save(); c.translate(side * es + (T.grok ? 0.06 : 0), ey - 0.26 * ez - (ex === 'shock' ? 0.08 : ex === 'awe' ? 0.14 * ez : 0)); c.rotate(ex === 'awe' ? side * 0.32 : side * brow * -0.35 * (ex === 'nervous' ? -1 : 1));   // awe: raised, inner-up brows
       c.lineWidth = 0.05 * ez; c.lineCap = 'round'; c.beginPath(); c.moveTo(-ew * 0.9, 0); c.lineTo(ew * 0.9, 0); c.stroke(); c.restore(); }
   }
+  if (exc > 0.12 && r > 9 && !o.blink && !happy && !o.sleep) {
+    c.fillStyle = `rgba(255,255,255,${0.85 * exc})`;
+    for (const side of [-1, 1]) {
+      const sx2 = side * es + llx * 0.09 + (T.grok ? 0.06 : 0) + ew * 0.12, sy2 = ey + lly * 0.07 - eh * 0.18, q = ew * 0.38 * exc;
+      c.beginPath(); c.moveTo(sx2, sy2 - q); c.lineTo(sx2 + q * 0.3, sy2 - q * 0.3); c.lineTo(sx2 + q, sy2); c.lineTo(sx2 + q * 0.3, sy2 + q * 0.3);
+      c.lineTo(sx2, sy2 + q); c.lineTo(sx2 - q * 0.3, sy2 + q * 0.3); c.lineTo(sx2 - q, sy2); c.lineTo(sx2 - q * 0.3, sy2 - q * 0.3); c.closePath(); c.fill();
+    }
+  }
   // mouth (each bot has its own resting mouth; moods override)
-  if (r > 7) drawMouth(c, T, ex, ey, ez, o);
+  if (r > 7) drawMouth(c, T, ex || (exc > 0.35 ? 'smile' : null), ey, ez, o);
   // blush
   const bl = Math.max(o.blush || 0, ex === 'blushing' ? 1 : 0, (!ex && T.blushy) ? 0.45 : 0, ex === 'happy' && T.blushy ? 0.7 : 0);
   if (bl > 0.05 && r > 9) { c.fillStyle = `rgba(255,105,150,${0.45 * bl})`; for (const side of [-1, 1]) { c.beginPath(); c.ellipse(side * (es + 0.13 * ez), ey + 0.2 * ez, 0.1 * ez, 0.055 * ez, 0, 0, TAU); c.fill(); } }
@@ -1923,21 +2013,11 @@ function buildBg() {
   neb(w * 0.5, h * 0.46, Math.max(w, h) * 0.38, 'rgba(180,210,255,.05)');
   // faint dust
   for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
-  // stylised "x" made of two light beams (an original motif, not the logo)
+  // subtle outer orbital rings (no diagonal center beams so the jar center stays crystal clear)
   const cx = w * 0.5, cy = h * 0.47, S = Math.min(w, h) * 0.62;
   c.save(); c.translate(cx, cy); c.lineCap = 'round';
-  const beam = (x1, y1, x2, y2, wd, al) => {
-    for (const [lw, a] of [[wd * 9, al * 0.06], [wd * 4, al * 0.12], [wd * 1.6, al * 0.35], [wd * 0.6, al]]) {
-      const g = c.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-      c.strokeStyle = g; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    }
-  };
-  beam(-S * 0.55, S * 0.62, S * 0.62, -S * 0.66, 2.2, 0.32);       // long beam
-  beam(-S * 0.42, -S * 0.46, -S * 0.06, -S * 0.06, 2.2, 0.22);      // short upper-left stroke
-  beam(S * 0.08, S * 0.08, S * 0.4, S * 0.44, 2.2, 0.22);           // short lower-right stroke
-  // orbit ring
-  c.rotate(-0.42); c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, 0, S * 0.95, S * 0.28, 0, 0, TAU); c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,.035)'; c.beginPath(); c.ellipse(0, 0, S * 1.25, S * 0.4, 0, 0, TAU); c.stroke();
+  c.rotate(-0.42); c.strokeStyle = 'rgba(200,225,255,.032)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, S * 0.98, S * 0.30, 0, 0, TAU); c.stroke();
+  c.strokeStyle = 'rgba(180,210,255,.018)'; c.beginPath(); c.ellipse(0, 0, S * 1.28, S * 0.42, 0, 0, TAU); c.stroke();
   c.restore();
   // planet-limb horizon glow at the bottom (layered atmospheric scatter)
   const R = Math.max(w, h) * 1.6, py = h + R - h * 0.095;
@@ -2152,6 +2232,17 @@ function drawJarFront(c) {
   const floorLip = c.createLinearGradient(JL + 30, JB, JR - 30, JB);
   floorLip.addColorStop(0, 'rgba(160,210,255,0)'); floorLip.addColorStop(0.5, 'rgba(200,235,255,.32)'); floorLip.addColorStop(1, 'rgba(160,210,255,0)');
   c.fillStyle = floorLip; c.fillRect(JL + 30, JB - 1, JR - JL - 60, 2.5);
+  // combo crescendo glass rim pulse
+  if (rimPulse.t > 0) {
+    const pk = rimPulse.t / rimPulse.max;
+    const ease = pk * pk;
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    jarPath(c, 3);
+    c.strokeStyle = rgba(rimPulse.color, 0.72 * ease * rimPulse.strength);
+    c.shadowColor = rimPulse.color; c.shadowBlur = 18 * ease;
+    c.lineWidth = 2.6 + 2.4 * ease; c.stroke();
+    c.restore();
+  }
   // luminous rim ticks at the jar top
   c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2);
 }
@@ -2187,10 +2278,15 @@ function updateTilt(dt) {
   const v = Math.abs(tilt) < 0.02 ? '' : `rotate(${tilt.toFixed(2)}deg)`;
   if (stageEl.style.transform !== v) stageEl.style.transform = v;
 }
-function comboStep() {   // chain step: meter bump, rising chime, small directional screen nudge
+function comboStep() {   // chain step: meter bump, rising pentatonic harmonic chimes, subtle screen nudge
   const el = $('comboMeter'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
-  const f = 660 * Math.pow(2, Math.min(combo - 2, 10) * 2 / 12); tone(f, f * 1.5, 0.12, 'triangle', 0.09); tone(f * 2, f * 2, 0.08, 'sine', 0.05, 0.06);
-  nudge = { x: (combo & 1 ? 1 : -1) * Math.min(2 + combo, 8), y: -Math.min(1 + combo, 6), t: 0.18 };
+  const pent = [0, 2, 4, 7, 9, 12, 14, 16];
+  const st = pent[Math.min(Math.max(0, combo - 2), pent.length - 1)];
+  const f = 587.33 * Math.pow(2, st / 12);
+  tone(f, f * 1.01, 0.15, 'triangle', 0.10);
+  tone(f * 1.5, f * 1.5, 0.16, 'sine', 0.075, 0.045);
+  tone(f * 2, f * 2, 0.12, 'sine', 0.045, 0.085);
+  nudge = { x: (combo & 1 ? 1 : -1) * Math.min(2 + combo, 6), y: -Math.min(1 + combo, 4.5), t: 0.18 };
 }
 function updateComboMeter() {
   const on = combo >= 2 && comboT < COMBO_WIN && state === 'playing', el = $('comboMeter');
@@ -2218,15 +2314,30 @@ function drawDanger(c) {
     }
     c.restore();
   }
-  c.save(); c.setLineDash([8, 7]); c.lineDashOffset = -time * 20;
-  c.strokeStyle = d > 0 ? `rgba(255,70,90,${Math.min(1, al)})` : `rgba(255,255,255,${al})`; c.lineWidth = 2 + 2 * d * beat;
-  if (d > 0) { c.shadowColor = 'rgba(255,60,80,.9)'; c.shadowBlur = 8 + 14 * d * beat; }
+  if (d > 0) {
+    c.save();
+    c.strokeStyle = `rgba(255,40,70,${0.28 + 0.34 * d * beat})`;
+    c.lineWidth = 8 + 6 * d * beat;
+    c.beginPath(); c.moveTo(JL + 2, DANGER); c.lineTo(JR - 2, DANGER); c.stroke();
+    c.restore();
+  }
+  c.save(); c.setLineDash([8, 7]); c.lineDashOffset = -time * (d > 0 ? 34 : 20);
+  c.strokeStyle = d > 0 ? `rgba(255,82,102,${Math.min(1, al + 0.15)})` : `rgba(255,255,255,${al})`; c.lineWidth = 2 + 2.4 * d * beat;
+  if (d > 0) { c.shadowColor = 'rgba(255,40,70,.95)'; c.shadowBlur = 10 + 16 * d * beat; }
   c.beginPath(); c.moveTo(JL + 2, DANGER); c.lineTo(JR - 2, DANGER); c.stroke(); c.restore();
-  const B = state === 'over' ? overBot : dangerBot;
-  if (B && (d > 0.02 || state === 'over')) {   // countdown ring on the offending bot (shrinks to nothing at game over)
-    const left = state === 'over' ? 0 : Math.max(0, 1 - dangerT / DANGER_T), rg = ringGeom(B, beat), R = rg.R;
-    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.15)'; c.lineWidth = 5; c.beginPath(); c.arc(rg.x, rg.y, R, 0, TAU); c.stroke();
-    c.strokeStyle = '#ff4a5e'; c.shadowColor = '#ff2a40'; c.shadowBlur = 10; c.beginPath(); c.arc(rg.x, rg.y, R, -Math.PI / 2, -Math.PI / 2 + TAU * left); c.stroke(); c.restore();
+  const threats = state === 'over' ? (overBot ? [overBot] : []) : bots.filter(b => !b.dead && b.age > 1.2 && b.y0 < DANGER && Math.abs(b.vy) < 220);
+  if (!threats.length && dangerBot && d > 0.02) threats.push(dangerBot);
+  if (threats.length && (d > 0.02 || state === 'over')) {
+    const left = state === 'over' ? 0 : Math.max(0, 1 - dangerT / DANGER_T);
+    for (const B of threats) {
+      const rg = ringGeom(B, beat), R = rg.R;
+      c.save(); c.lineCap = 'round';
+      c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 7; c.beginPath(); c.arc(rg.x, rg.y, R, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 4.5; c.beginPath(); c.arc(rg.x, rg.y, R, 0, TAU); c.stroke();
+      c.strokeStyle = '#ff435a'; c.shadowColor = '#ff1f3d'; c.shadowBlur = 12; c.lineWidth = 4.8;
+      c.beginPath(); c.arc(rg.x, rg.y, R, -Math.PI / 2, -Math.PI / 2 + TAU * left); c.stroke();
+      c.restore();
+    }
   }
 }
 function drawOverHighlight(c) {   // frozen jar: pulse the bot that crossed the line
@@ -2298,31 +2409,50 @@ function render(dt) {
         c.fillStyle = mg; c.beginPath(); c.arc(0, 0, cr * (1.35 + 0.18 * pulse), 0, TAU); c.fill();
       }
       c.scale(cr, cr);
-      c.fillStyle = rgba(aimCol, nearMatch ? 0.17 : 0.11); c.fill(T.path);
-      c.setLineDash([4 / cr, 3 / cr]); c.lineDashOffset = -time * 14 / cr; c.lineJoin = 'round';
-      c.strokeStyle = T.grok ? 'rgba(255,255,255,.72)' : rgba(aimCol, nearMatch ? 0.95 : 0.8); c.lineWidth = (nearMatch ? 3.8 : 3.2) / cr; c.clip(T.path); c.stroke(T.path);
+      c.globalAlpha = aimCancel ? 0.25 : 1;
+      c.fillStyle = rgba(aimCol, nearMatch ? 0.21 : 0.14); c.fill(T.path);
+      c.lineJoin = 'round';
+      c.strokeStyle = T.grok ? 'rgba(255,255,255,.35)' : rgba(aimCol, nearMatch ? 0.42 : 0.26); c.lineWidth = 1.6 / cr; c.stroke(T.path);
+      c.setLineDash([4 / cr, 3 / cr]); c.lineDashOffset = -time * 14 / cr;
+      c.strokeStyle = T.grok ? 'rgba(255,255,255,.78)' : rgba(aimCol, nearMatch ? 0.96 : 0.82); c.lineWidth = (nearMatch ? 3.8 : 3.2) / cr; c.clip(T.path); c.stroke(T.path);
       c.restore();
     }
     // sleek tier-tinted dropper carriage puck
-    c.save(); c.fillStyle = noRoomNow ? '#ff5a6e' : '#ffffff'; c.shadowColor = noRoomNow ? '#ff5a6e' : aimCol; c.shadowBlur = 12;
+    c.save(); c.fillStyle = (noRoomNow || aimCancel) ? '#ff5a6e' : '#ffffff'; c.shadowColor = (noRoomNow || aimCancel) ? '#ff5a6e' : aimCol; c.shadowBlur = 12;
     c.beginPath(); c.roundRect(ax - 11, DROP_Y - cr - 12.5, 22, 4.5, 2.25); c.fill(); c.restore();
     const k = Math.min(1, readyAnim), sc = dropCD > 0 ? 0 : 0.6 + 0.4 * (1 - Math.pow(1 - k, 3));
-    if (sc > 0) { if (noRoomNow) { c.save(); c.globalAlpha = 0.4; c.filter = 'grayscale(1)'; }
+    if (sc > 0) { if (noRoomNow || aimCancel) { c.save(); c.globalAlpha = aimCancel ? 0.35 : 0.4; c.filter = 'grayscale(1)'; }
       drawBot(c, curTier, ax, DROP_Y + Math.sin(time * 3) * 2, cr * sc, { a: Math.sin(time * 2) * 0.06, ly: 1, lx: 0, blink: blinkAt(time * 0.7, 99) });
-      if (noRoomNow) { c.restore(); c.save(); c.strokeStyle = 'rgba(255,90,110,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(ax, DROP_Y, cr * sc + 5, 0, TAU); c.moveTo(ax - cr * 0.7, DROP_Y + cr * 0.7); c.lineTo(ax + cr * 0.7, DROP_Y - cr * 0.7); c.stroke();
-        c.fillStyle = '#ff5a6e'; c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('NO ROOM', ax, DROP_Y - cr - 18); c.restore(); } }
+      if (noRoomNow || aimCancel) { c.restore(); c.save();
+        if (noRoomNow) {
+          c.strokeStyle = 'rgba(255,90,110,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(ax, DROP_Y, cr * sc + 5, 0, TAU); c.moveTo(ax - cr * 0.7, DROP_Y + cr * 0.7); c.lineTo(ax + cr * 0.7, DROP_Y - cr * 0.7); c.stroke();
+          c.fillStyle = '#ff5a6e'; c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('NO ROOM', ax, DROP_Y - cr - 18);
+        } else {
+          c.fillStyle = 'rgba(15,18,32,.86)'; c.strokeStyle = 'rgba(255,105,125,.85)'; c.lineWidth = 1.5;
+          c.beginPath(); c.roundRect(WW / 2 - 74, DROP_Y + cr + 6, 148, 22, 11); c.fill(); c.stroke();
+          c.fillStyle = '#ff8b9c'; c.font = '800 10px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('RELEASE TO CANCEL', WW / 2, DROP_Y + cr + 17);
+        }
+        c.restore(); } }
   }
   if (state !== 'editor' && mode === 'classic') drawDanger(c);
   if (state === 'over') drawOverHighlight(c);
   if (mode === 'flip' && state !== 'editor') drawFlipHud(c);
-  // bots
+  // bots + reactive eye tracking & matching-tier excitement
+  const fallingBot = bots.find(o => !o.dead && !o.landed && o.age < 1.4);
+  const trackX = fallingBot ? fallingBot.x : ax, trackY = fallingBot ? fallingBot.y : DROP_Y;
+  const aimLandY = (showAim && ghostOk && !noRoomNow && !aimCancel) ? landingY(curTier, ax) : -999;
   for (const b of bots) {
     const sp = Math.hypot(b.vx, b.vy);
     const slow = TIERS[b.t].luna ? 1.5 : 6;   // Luna: sleepy, slow eyes
-    b.lx += ((sp > 40 ? b.vx / sp : (aimX - b.x) / 400) - b.lx) * Math.min(1, dt * slow);
-    b.ly += ((sp > 40 ? b.vy / sp : -0.4) - b.ly) * Math.min(1, dt * slow);
+    let tlx, tly;
+    if (sp > 55) { tlx = b.vx / sp; tly = b.vy / sp; }
+    else { const dx = trackX - b.x, dy = trackY - b.y, dd = Math.hypot(dx, dy) || 1; tlx = dx / dd; tly = dy / dd; }
+    b.lx += (tlx - b.lx) * Math.min(1, dt * slow);
+    b.ly += (tly - b.ly) * Math.min(1, dt * slow);
     if (b.look) { const L = b.look, lxT = L.track ? L.track.x : L.x, lyT = L.track ? L.track.y : L.y, dx = lxT - b.x, dy = lyT - b.y, dd = Math.hypot(dx, dy) || 1;
       if (L.ease) { const q = Math.min(1, dt * 9); b.lx += (dx / dd - b.lx) * q; b.ly += (dy / dd - b.ly) * q; } else { b.lx = dx / dd; b.ly = dy / dd; } }
+    const matchTarget = showAim && ghostOk && !noRoomNow && !aimCancel && b.t === curTier && Math.hypot(b.x - ax, b.y - aimLandY) < cr * 2.45;
+    b.exciteK = (b.exciteK || 0) + ((matchTarget ? 1 : 0) - (b.exciteK || 0)) * Math.min(1, dt * 10);
     b.aweK = (b.aweK || 0) + ((b.expr === 'awe' ? 1 : 0) - (b.aweK || 0)) * Math.min(1, dt * 7);   // wide-eyed awe eases in and out
     const pp = b.pop > 0 ? Math.sin(b.pop * 14) * b.pop * 0.22 : 0;   // squash & stretch wobble
     const nv = b.nerv || 0, ang = b.anger > 0 ? Math.min(1, b.anger) : 0, jit = (nv > 0.4 ? Math.sin(time * 40 + b.id) * nv * 0.8 : 0) + ang * Math.sin(time * 55 + b.id) * 1.1;
@@ -2330,9 +2460,22 @@ function render(dt) {
     if (b.fade != null) c.globalAlpha = 1 - b.fade * 0.7;
     const popS = b.spawnFx > 0 ? 1 + 0.14 * Math.sin(Math.PI * (1 - b.spawnFx / SPAWN_FX)) : 1;   // merge pop: drawing only
     const br = (b.landed && sp < 25 && !REDUCED_MOTION) ? Math.sin(time * 2.4 + b.id * 1.7) * 0.012 : 0;   // subtle organic breathing when resting
-    drawBot(c, b.t, b.x + jit, b.y, b.r * popS, { a: b.a, lx: b.lx, ly: b.ly, sx: 1 + pp + br + ang * 0.05, sy: 1 - pp - br + ang * 0.05,
-      awe: b.aweK || 0, blink: b.blinkT > 0 && ex !== 'shock' && ex !== 'awe' ? 1 : 0, happy: b.happy > 0 ? 1 : 0, expr: ex, wink: b.wink, blush: b.blush, sweat: nv > 0.35 ? nv : 0, t: time + b.id, glint: b.glint, anger: ang });
+    const exBounce = b.exciteK > 0.05 ? Math.sin(time * 14 + b.id) * 0.03 * b.exciteK : 0;
+    drawBot(c, b.t, b.x + jit, b.y, b.r * popS, { a: b.a, lx: b.lx, ly: b.ly, sx: 1 + pp + br - exBounce + ang * 0.05, sy: 1 - pp - br + exBounce + ang * 0.05,
+      awe: b.aweK || 0, excited: b.exciteK || 0, blink: b.blinkT > 0 && ex !== 'shock' && ex !== 'awe' && (b.exciteK || 0) < 0.3 ? 1 : 0, happy: b.happy > 0 ? 1 : 0, expr: ex, wink: b.wink, blush: b.blush, sweat: nv > 0.35 ? nv : 0, t: time + b.id, glint: b.glint, anger: ang });
     c.globalAlpha = 1;
+  }
+  // pre-merge magnetic snap pairs gliding cleanly into their midpoint
+  for (const s of snapMerges) {
+    const k = Math.min(1, s.t / s.dur), e = k * k;
+    const mx = (s.ax + s.bx) * 0.5, my = (s.ay + s.by) * 0.5;
+    const ax1 = s.ax + (mx - s.ax) * e, ay1 = s.ay + (my - s.ay) * e;
+    const bx1 = s.bx + (mx - s.bx) * e, by1 = s.by + (my - s.by) * e;
+    const T = TIERS[s.a.t], col = T.grok ? '#ffffff' : T.hi;
+    c.save(); c.strokeStyle = rgba(col, 0.55 * (1 - 0.3 * k)); c.lineWidth = Math.max(3, s.a.r * 0.35 * (1 - k * 0.4)); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(ax1, ay1); c.lineTo(bx1, by1); c.stroke(); c.restore();
+    drawBot(c, s.a.t, ax1, ay1, s.a.r * (1 - 0.08 * e), { a: s.a.a, sx: 1 + 0.1 * e, sy: 1 - 0.08 * e, happy: 1, expr: 'happy' });
+    drawBot(c, s.b.t, bx1, by1, s.b.r * (1 - 0.08 * e), { a: s.b.a, sx: 1 + 0.1 * e, sy: 1 - 0.08 * e, happy: 1, expr: 'happy' });
   }
   drawInteraction(c);
   drawJarFront(c);
@@ -2393,15 +2536,43 @@ function drawLadder() {
   const N = TIERS.length;
   for (let i = 0; i < N; i++) {
     const seen = i <= Math.max(topReached, 4);
+    const isCur = state === 'playing' && i === curTier;
+    const isNext = state === 'playing' && i === nextTier;
+    const isTop = i === topReached && topReached > 0;
+    const tCol = TIERS[i].grok ? '#ffffff' : TIERS[i].c;
     if (vertical) {
       const rowH = rect.height / N, cy = rowH * (i + 0.5), r = Math.min(rowH * 0.36, 9 + i * 1.4);
-      drawBot(c, i, 30, cy, r, { a: 0, alpha: seen ? 1 : 0.42, glow: i === topReached && i > 0 });
-      c.globalAlpha = seen ? 0.95 : 0.35; c.fillStyle = '#fff'; c.font = '700 13px system-ui,sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+      if (isCur) {
+        c.save(); c.strokeStyle = rgba(tCol, 0.9); c.shadowColor = tCol; c.shadowBlur = 10; c.lineWidth = 2;
+        c.beginPath(); c.arc(30, cy, r + 4.5, 0, TAU); c.stroke(); c.restore();
+      }
+      drawBot(c, i, 30, cy, r, { a: 0, alpha: seen ? 1 : 0.42, glow: isTop });
+      if (isNext) {
+        c.save(); c.fillStyle = 'rgba(180,230,255,.9)'; c.shadowColor = '#9fd3ff'; c.shadowBlur = 6;
+        c.beginPath(); c.arc(10, cy, 3, 0, TAU); c.fill(); c.restore();
+      }
+      if (isTop) {
+        c.save(); c.fillStyle = '#ffd23f'; c.shadowColor = '#ffd23f'; c.shadowBlur = 6;
+        c.beginPath(); c.arc(46, cy - r * 0.65, 3, 0, TAU); c.fill(); c.restore();
+      }
+      c.globalAlpha = seen ? 0.95 : 0.35; c.fillStyle = '#fff'; c.font = (isCur ? '800 ' : '700 ') + '13px system-ui,sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
       c.fillText(TIERS[i].name, 58, cy - 6);
       c.globalAlpha = seen ? 0.45 : 0.2; c.font = '600 10px system-ui,sans-serif'; c.fillText(TIERS[i].shape.toUpperCase(), 58, cy + 8); c.globalAlpha = 1;
     } else {
-      const colW = rect.width / N, cx = colW * (i + 0.5), r = Math.min(colW * 0.4, rect.height * 0.42) * (0.62 + i * 0.04);
-      drawBot(c, i, cx, rect.height / 2, r, { a: 0, alpha: seen ? 1 : 0.42, glow: i === topReached && i > 0 });
+      const colW = rect.width / N, cx = colW * (i + 0.5), cy = rect.height * 0.5, r = Math.min(colW * 0.38, rect.height * 0.38) * (0.64 + i * 0.036);
+      if (isCur) {
+        c.save(); c.strokeStyle = rgba(tCol, 0.92); c.shadowColor = tCol; c.shadowBlur = 9; c.lineWidth = 2;
+        c.beginPath(); c.arc(cx, cy, r + 4, 0, TAU); c.stroke(); c.restore();
+      }
+      drawBot(c, i, cx, cy, r, { a: 0, alpha: seen ? 1 : 0.42, glow: isTop });
+      if (isNext) {
+        c.save(); c.fillStyle = 'rgba(180,230,255,.88)'; c.shadowColor = '#9fd3ff'; c.shadowBlur = 5;
+        c.beginPath(); c.arc(cx, rect.height - 3.5, 2.5, 0, TAU); c.fill(); c.restore();
+      }
+      if (isTop) {
+        c.save(); c.fillStyle = '#ffd23f'; c.shadowColor = '#ffd23f'; c.shadowBlur = 6;
+        c.beginPath(); c.arc(cx, 4.5, 2.6, 0, TAU); c.fill(); c.restore();
+      }
     }
   }
 }
@@ -2620,7 +2791,7 @@ document.addEventListener('visibilitychange', () => { if (!actx) return; if (doc
 function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').classList.toggle('off', !on); if (on) { ensureAudio(); startPad(); } else stopPad(); }
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
-  const sm = document.querySelector('.title small'); if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v30' : MODES[mode].name.toUpperCase() + ' · v30';
+  const sm = document.querySelector('.title small'); if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v31' : MODES[mode].name.toUpperCase() + ' · v30';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -2695,7 +2866,7 @@ function buildCollection() {
     const cv = document.createElement('canvas'); d.appendChild(cv);
     const lines = [];
     if (seen) {
-      if (i > 0) lines.push('Made by merging &times;' + stats.made[i]);
+      if (i > 0 && stats.made[i] > 0) lines.push('Made by merging &times;' + stats.made[i]);
       if (i < SPAWN_W.length) lines.push('Dropped &times;' + stats.dropped[i]);
       if (stats.slapGiven[i] || stats.slapTaken[i]) lines.push('Slaps given ' + stats.slapGiven[i] + ' &middot; taken ' + stats.slapTaken[i]);
       if (T.grok && stats.singularities) lines.push('Singularities &times;' + stats.singularities);
@@ -2997,7 +3168,24 @@ function update(dt) {
     if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 1.6);
     if (b.look && (b.look.t -= dt) <= 0) b.look = null;
     b.blush = Math.max(0, b.blush - dt * 0.8);
-    b.nerv = dz > 0.05 ? dz * Math.max(0, 1 - (b.y - DANGER) / 360) : 0;
+    const nearLine = mode === 'classic' && b.landed && b.age > 0.9 && b.y0 < DANGER + 54 ? Math.min(1, (DANGER + 54 - b.y0) / 54) * 0.72 : 0;
+    const dNerv = dz > 0.05 ? dz * Math.max(0, 1 - (b.y - DANGER) / 360) : 0;
+    b.nerv = Math.max(nearLine, dNerv);
+  }
+  if (rimPulse.t > 0) rimPulse.t = Math.max(0, rimPulse.t - dt);
+  if (shownScore !== score) {
+    const diff = score - shownScore;
+    shownScore = Math.abs(diff) < 0.6 ? score : shownScore + diff * Math.min(1, dt * 16);
+    scoreEl.textContent = Math.round(shownScore);
+  }
+  if (snapMerges.length) {
+    const ready = [];
+    for (const s of snapMerges) { s.t += dt; if (s.t >= s.dur) ready.push(s); }
+    if (ready.length) {
+      snapMerges = snapMerges.filter(s => s.t < s.dur);
+      for (const s of ready) doMerge(s.a, s.b);
+      wakeAll();
+    }
   }
   updateInteraction(dt);
   if (finale) updateFinale(dt);
@@ -3015,6 +3203,10 @@ function frame(now) {
   const frozen = state === 'paused' || modalOpen || colOpen || menuOpen || testHold;
   if (!frozen) {
     if (state === 'over') { acc = 0; overT += dt; }
+    else if (hitStop > 0) {
+      hitStop = Math.max(0, hitStop - dt);
+      acc = 0;
+    }
     else if (!(state === 'editor' && physPaused)) {
       acc += dt * (state === 'editor' ? timeScale : 1); let n = 0;
       const fs = performance.now();
