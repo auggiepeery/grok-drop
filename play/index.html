@@ -133,33 +133,54 @@
   .colCard.locked .nm,.colCard.locked .desc{color:rgba(255,255,255,.32)}
   .colCard.locked .cnt{color:rgba(255,255,255,.3)}
   @media (max-width:520px){#colGrid{grid-template-columns:repeat(2,1fr);gap:10px;padding:8px 10px 22px}.colCard{padding:4px 8px 10px}.colCard .desc{font-size:11px;min-height:58px}.colTitle{font-size:15px;letter-spacing:3px}}
-  .toggles{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
-  .card .tog{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(46,230,184,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(46,230,184,.6);min-width:0}
-  .card .tog .ic{width:18px;height:18px;display:inline-flex}.card .tog svg{width:18px;height:18px}
-  .card .tog.off{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:rgba(255,255,255,.55)}
-  .card .tog::after{content:'ON';font-size:10px;opacity:.8}.card .tog.off::after{content:'OFF'}
+  .toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 4px;width:100%}
+  .toggles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card .tog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;padding:8px 6px;border-radius:14px;font-size:11px;font-weight:800;letter-spacing:.6px;background:rgba(46,230,184,.13);color:#fff;border:1px solid rgba(46,230,184,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);min-width:0}
+  .card .tog .togTop{display:flex;align-items:center;gap:5px}
+  .card .tog .ic{width:15px;height:15px;display:inline-flex}.card .tog svg{width:15px;height:15px}
+  .card .tog.off{background:rgba(255,255,255,.045);border-color:rgba(190,215,255,.18);box-shadow:none;color:rgba(255,255,255,.55)}
+  .card .tog::after{content:'ON';font-size:9px;letter-spacing:1.4px;color:#6ef7d4;font-weight:900}.card .tog.off::after{content:'OFF';color:rgba(255,255,255,.42)}
+  .pauseCard{width:min(380px,92vw)}
+  .pauseStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+  .pauseStats .overPill{padding:8px 6px}
+  .pauseStats .overPill b{font-size:20px}
+  .pauseModePill{display:inline-flex;align-items:center;justify-content:center;padding:3px 12px;border-radius:999px;background:rgba(165,205,255,.12);border:1px solid rgba(165,205,255,.32);color:#cfe4ff;font-size:10px;font-weight:900;letter-spacing:2.2px;margin:2px auto 4px}
+  .pauseModePill.dailyPill{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.48);color:#ffe484;box-shadow:0 0 14px rgba(255,210,63,.16)}
+  .pauseModePill.flipPill{background:rgba(76,232,216,.13);border-color:rgba(76,232,216,.45);color:#9bf7ee}
+  .pauseModePill.zenPill{background:rgba(248,186,118,.13);border-color:rgba(248,186,118,.42);color:#ffdca8}
   body.colopen #paused,body.menuopen #paused,body.menuopen #over{visibility:hidden}
-  .modecard{width:min(440px,92vw)}
-  #modeList{display:flex;flex-direction:column;gap:10px;margin:12px 0 6px}
-  #modeList .modeOpt{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:8px 14px 8px 8px;text-align:left;border-radius:16px;
-    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:none;font:inherit;min-height:0;letter-spacing:0;font-size:14px;
-    animation:cardIn .42s cubic-bezier(.2,.9,.3,1.3) backwards;transition:transform .18s,border-color .2s,box-shadow .2s}
-  #modeList .modeOpt:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35)}
-  #modeList .modeOpt.cur{border-color:rgba(255,210,63,.75);box-shadow:0 0 22px rgba(255,210,63,.18)}
-  .modeOpt canvas{width:78px;height:78px;flex:0 0 78px}
-  .modeOpt b{display:block;font-size:16px;letter-spacing:2px;font-weight:900}
-  .modeOpt span{display:block;font-size:12px;color:rgba(255,255,255,.7);margin:3px 0 4px;font-weight:500;letter-spacing:0;line-height:1.3}
-  .modeOpt em{font-style:normal;font-size:11px;color:#ffd23f;font-weight:700;letter-spacing:1px}
+  .modecard{width:min(448px,92vw);padding:20px 20px 18px}
+  .modeSub{font-size:11px;letter-spacing:1.6px;color:rgba(205,222,255,.55);margin-bottom:4px;font-weight:700}
+  #modeList{display:flex;flex-direction:column;gap:9px;margin:10px 0 8px}
+  #modeList .modeOpt{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:9px 13px 9px 9px;text-align:left;border-radius:17px;
+    background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(12,16,32,.48));border:1px solid rgba(185,210,255,.15);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);font:inherit;min-height:0;letter-spacing:0;font-size:14px;
+    animation:cardIn .32s cubic-bezier(.2,.9,.3,1.2) backwards;transition:transform .18s,border-color .2s,box-shadow .2s,background .2s}
+  #modeList .modeOpt:hover{transform:translateY(-2px);border-color:rgba(215,232,255,.4);box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
+  #modeList .modeOpt[data-mode="daily"]{background:linear-gradient(165deg,rgba(255,210,75,.11),rgba(16,18,34,.52));border-color:rgba(255,210,75,.3)}
+  #modeList .modeOpt[data-mode="daily"]:hover{border-color:rgba(255,218,105,.65);box-shadow:0 8px 24px rgba(255,205,65,.16)}
+  #modeList .modeOpt[data-mode="flip"]:hover{border-color:rgba(82,235,218,.58);box-shadow:0 8px 24px rgba(76,232,216,.15)}
+  #modeList .modeOpt[data-mode="zen"]:hover{border-color:rgba(248,186,118,.55);box-shadow:0 8px 24px rgba(248,186,118,.14)}
+  #modeList .modeOpt.cur{border-color:rgba(255,210,63,.82);box-shadow:0 0 22px rgba(255,210,63,.2),inset 0 1px 0 rgba(255,230,150,.22)}
+  .modeOpt canvas{width:68px;height:68px;flex:0 0 68px}
+  .modeOpt .modeBody{flex:1;min-width:0}
+  .modeOpt .modeHead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .modeOpt b{display:inline-block;font-size:15px;letter-spacing:1.8px;font-weight:900}
+  .modeOpt .mPill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:1.3px;line-height:1.2}
+  .modeOpt .mPill.active{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1a1000;box-shadow:0 0 10px rgba(255,210,63,.45)}
+  .modeOpt .mPill.date{background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.5);color:#ffe484}
+  .modeOpt span{display:block;font-size:11.5px;color:rgba(218,230,255,.72);margin:3px 0 4px;font-weight:500;letter-spacing:0;line-height:1.28}
+  .modeOpt em{font-style:normal;font-size:10.5px;color:#ffd23f;font-weight:800;letter-spacing:1.1px}
+  #modeBack{width:100%;margin:8px 0 0;padding:11px 20px;font-size:14px;letter-spacing:2px}
   .modeName{color:#ffd23f;letter-spacing:3px;font-size:11px;font-weight:800}
   .modeName.dailyPill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 13px;border-radius:999px;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.48);color:#ffe484;letter-spacing:2.4px;font-size:11px;font-weight:900;margin:4px auto 4px;box-shadow:0 0 14px rgba(255,210,63,.18)}
   #stage{transition:transform .12s linear}
   body.mode-zen #score{opacity:.55;font-size:.8em}
-  @media (max-width:520px){.modeOpt canvas{width:60px;height:60px;flex-basis:60px}.modeOpt b{font-size:14px}}
+  @media (max-width:520px){.modecard{padding:16px 14px 14px}.modeOpt canvas{width:54px;height:54px;flex-basis:54px}.modeOpt{padding:8px 10px 8px 8px!important;gap:10px!important}.modeOpt b{font-size:13.5px;letter-spacing:1.5px}.modeOpt span{font-size:11px;margin:2px 0 3px}#modeList{gap:7px;margin:8px 0 6px}}
   #secretP{cursor:inherit;color:inherit;text-shadow:inherit;pointer-events:auto}
   #secretG,#secretP{display:inline-block;padding:8px 3px;margin:-8px -3px;-webkit-tap-highlight-color:transparent}
   #secretG{cursor:pointer;color:inherit;text-shadow:inherit;pointer-events:auto;transition:text-shadow .2s,color .2s}
   #secretG.playing{color:#ffe9a8;text-shadow:0 0 14px rgba(255,220,140,.95),0 0 28px rgba(255,180,90,.6)}
-  @media (max-width:520px){.title{font-size:13px;letter-spacing:2.4px;flex:0 0 auto;text-align:left}.title small{display:none}body.mode-daily .title small{display:block;font-size:8px;letter-spacing:1.8px;color:#ffd23f;margin-top:1px}#toast{font-size:clamp(16px,5.2vw,24px)}#hud{padding:8px 12px;flex-wrap:wrap;row-gap:6px;gap:6px}.stat{min-width:54px}.val{font-size:22px}.best .val{font-size:16px}.next #nextc{width:54px;height:54px}.btns{flex:1 1 100%;order:5;justify-content:space-evenly;padding-top:2px}.btns .iconbtn{width:38px;height:38px}.colHint{margin-left:0;display:block;width:fit-content}.overStats{gap:5px}.overPill b{font-size:14px}}
+  @media (max-width:520px){.title{font-size:13px;letter-spacing:2.4px;flex:0 0 auto;text-align:left}.title small{display:none}body.mode-daily .title small,body.mode-flip .title small,body.mode-zen .title small{display:block;font-size:8px;letter-spacing:1.8px;margin-top:1px}body.mode-daily .title small{color:#ffd23f}body.mode-flip .title small{color:#7eece0}body.mode-zen .title small{color:#f8c78a}#toast{font-size:clamp(16px,5.2vw,24px)}#hud{padding:8px 12px;flex-wrap:wrap;row-gap:6px;gap:6px}.stat{min-width:54px}.val{font-size:22px}.best .val{font-size:16px}.next #nextc{width:54px;height:54px}.btns{flex:1 1 100%;order:5;justify-content:space-evenly;padding-top:2px}.btns .iconbtn{width:38px;height:38px}.colHint{margin-left:0;display:block;width:fit-content}.overStats{gap:5px}.overPill b{font-size:14px}}
   .tag{display:none;font-size:9px;letter-spacing:1.5px;font-weight:800;color:#ffd23f}
   body.tainted .tag{display:block}
   #editorBar{display:none;margin:0 8px 6px;padding:8px;flex-direction:column;gap:8px}
@@ -169,7 +190,10 @@
   .edg{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:2px 6px}
   .edg summary{cursor:pointer;font-size:11px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.7);padding:4px 2px;list-style:none;user-select:none}
   .edg summary::before{content:'\25B8  '}.edg[open] summary::before{content:'\25BE  '}
-  .edg .tools{padding:2px 0 6px}.edg .tools button{min-width:58px;font-size:11px;padding:6px 4px}
+  .edHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .edHead .edUnranked{padding:2px 7px;border-radius:999px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.5);color:#ffe28a;font-size:9px;font-weight:900;letter-spacing:1.3px}
+  .edHead .edExitTop{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:3px 9px;font:800 10px system-ui;letter-spacing:1px;cursor:pointer}
+  .edg .tools{padding:3px 0 6px;gap:5px}.edg .tools button{flex:1 1 auto;min-width:68px;font-size:11px;padding:6px 9px;overflow:hidden;text-overflow:ellipsis}
   .sliders{display:flex;flex-direction:column;gap:4px;padding:2px 0 6px}
   .sliders label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:rgba(255,255,255,.8)}
   .sliders input{flex:1;min-width:60px;accent-color:#9fd3ff}.sliders b{min-width:34px;text-align:right;font-size:11px}
@@ -182,10 +206,19 @@
   .tools button{flex:1;min-width:64px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.5px;padding:9px 8px;cursor:pointer;white-space:nowrap}
   .tools button:active{transform:scale(.96)}
   #edExit{background:#fff;color:#000}
-  #codeInput{display:block;width:180px;margin:6px auto 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;
-    font:inherit;font-size:22px;letter-spacing:8px;text-align:center;outline:none;user-select:text;-webkit-user-select:text}
-  #codeInput:focus{border-color:#fff}
-  .codemsg{min-height:20px;margin-top:8px;color:#ff6b81;font-weight:800;letter-spacing:1px}
+  #codeInput{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .pinCard{width:min(320px,88vw);padding:20px 20px 18px}
+  .pinSub{font-size:10px;letter-spacing:2.2px;font-weight:800;color:#ffe28a;margin-bottom:10px;opacity:.9}
+  .pinDots{display:flex;justify-content:center;gap:14px;margin:4px 0 8px}
+  .pinDot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(195,220,255,.45);background:rgba(255,255,255,.04);transition:transform .14s,background .14s,border-color .14s,box-shadow .14s}
+  .pinDot.on{background:#fff;border-color:#fff;transform:scale(1.16);box-shadow:0 0 12px rgba(175,215,255,.85)}
+  .pinDot.err{background:#ff5c77;border-color:#ff5c77;box-shadow:0 0 12px rgba(255,92,119,.85)}
+  .pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px auto 10px;max-width:246px}
+  .card .pinKey{margin:0;padding:0;height:50px;border-radius:15px;border:1px solid rgba(190,215,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(14,18,34,.45));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);font-size:20px;font-weight:800;letter-spacing:0;display:flex;align-items:center;justify-content:center}
+  .card .pinKey:hover{background:rgba(255,255,255,.17);border-color:rgba(215,235,255,.5)}
+  .card .pinKey.fn{font-size:12px;letter-spacing:1.4px;color:rgba(215,230,255,.78);background:rgba(255,255,255,.045)}
+  .pinCancel{width:100%;max-width:246px;margin:2px auto 0!important;padding:10px 16px!important;font-size:13px!important;letter-spacing:2px!important}
+  .codemsg{min-height:18px;margin:2px 0 4px;font-size:11.5px;color:#ff6b81;font-weight:800;letter-spacing:1.2px}
   .card.nope{animation:nope .35s}
   @keyframes nope{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
   @media (max-width:340px){.val{font-size:20px}.stat{min-width:52px}.iconbtn{width:36px;height:36px}}
@@ -222,7 +255,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v34</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v35</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -240,7 +273,7 @@
     </div>
   </div>
   <div id="editorBar" class="panel">
-    <span class="label">EDITOR</span>
+    <div class="edHead"><span class="label">EDITOR</span><span class="edUnranked">UNRANKED</span><button id="edExitTop" class="edExitTop" type="button">EXIT</button></div>
     <div id="palette"></div>
     <div id="edStrip">
       <details class="edg" open><summary>Tools</summary><div class="tools">
@@ -254,9 +287,9 @@
       <details class="edg"><summary>Triggers</summary><div class="tools">
         <button id="edShake">Shake</button><button id="edSing">Singularity</button><button data-inter="slap">Slap</button><button data-inter="highfive">High-five</button><button data-inter="smile">Smile</button><button id="edMeteor">Meteor</button></div></details>
       <details class="edg"><summary>Toggles</summary><div class="tools">
-        <button data-tog="infShake">&infin; Shakes</button><button data-tog="noOver">No game over</button><button data-tog="hitbox">Hitboxes</button><button data-tog="hideUI">Hide UI</button><button data-tog="unlockAll">Unlock all bots (trophy room)</button></div></details>
+        <button data-tog="infShake">&infin; Shakes</button><button data-tog="noOver">No game over</button><button data-tog="hitbox">Hitboxes</button><button data-tog="hideUI">Hide UI</button><button data-tog="unlockAll">Unlock all bots</button></div></details>
       <details class="edg" open><summary>Board</summary><div class="tools">
-        <button id="edTrophy">Trophy room</button><button id="edUndo">Undo</button><button data-save="1">Save 1</button><button data-save="2">Save 2</button><button data-save="3">Save 3</button><button data-load="1">Load 1</button><button data-load="2">Load 2</button><button data-load="3">Load 3</button>
+        <button id="edTrophy">Trophy</button><button id="edUndo">Undo</button><button data-save="1">Save 1</button><button data-save="2">Save 2</button><button data-save="3">Save 3</button><button data-load="1">Load 1</button><button data-load="2">Load 2</button><button data-load="3">Load 3</button>
         <button id="edClear">Clear all</button><button id="edPhys">Physics: On</button><button id="edExit">Exit editor</button></div></details>
     </div>
   </div>
@@ -287,32 +320,48 @@
       <div class="overActions"><button id="restartBtn" class="heroBtn">PLAY AGAIN</button><div class="overSubBtns"><button id="overModes" class="ghost">MODES</button><button id="shareBtn" class="share">SHARE</button></div></div>
     </div>
   </div>
-  <div id="codeModal" class="overlay hidden">
-    <div class="card panel">
-      <h2>CODE</h2>
-      <input id="codeInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Code">
+  <div id="codeModal" class="overlay hidden" role="dialog" aria-label="Secret sandbox code">
+    <div class="card panel pinCard">
+      <h2>SECRET CODE</h2>
+      <div class="pinSub">UNRANKED SANDBOX</div>
+      <input id="codeInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Code">
+      <div class="pinDots" id="pinDots" aria-hidden="true"><span class="pinDot"></span><span class="pinDot"></span><span class="pinDot"></span><span class="pinDot"></span></div>
       <div class="codemsg" id="codeMsg"></div>
-      <button id="codeOk">OK</button><button id="codeCancel" class="ghost">CANCEL</button>
+      <div class="pinPad" id="pinPad">
+        <button type="button" class="pinKey" data-pin="1">1</button><button type="button" class="pinKey" data-pin="2">2</button><button type="button" class="pinKey" data-pin="3">3</button>
+        <button type="button" class="pinKey" data-pin="4">4</button><button type="button" class="pinKey" data-pin="5">5</button><button type="button" class="pinKey" data-pin="6">6</button>
+        <button type="button" class="pinKey" data-pin="7">7</button><button type="button" class="pinKey" data-pin="8">8</button><button type="button" class="pinKey" data-pin="9">9</button>
+        <button type="button" class="pinKey fn" data-pin="clr">CLR</button><button type="button" class="pinKey" data-pin="0">0</button><button type="button" class="pinKey fn" data-pin="del" aria-label="Backspace">&#9003;</button>
+      </div>
+      <button id="codeCancel" class="ghost pinCancel">CANCEL</button>
     </div>
   </div>
   <div id="modeMenu" class="overlay hidden" role="dialog" aria-label="Choose mode">
     <div class="card panel modecard">
       <h2>CHOOSE MODE</h2>
+      <div class="modeSub">SELECT YOUR COSMIC SIMULATION</div>
       <div id="modeList"></div>
       <button id="modeBack" class="ghost">BACK</button>
     </div>
   </div>
-  <div id="paused" class="overlay hidden">
-    <div class="card panel">
+  <div id="paused" class="overlay hidden" role="dialog" aria-label="Game paused">
+    <div class="card panel pauseCard">
       <h2>PAUSED</h2>
-      <div class="row">Score <span id="pauseScore">0</span></div>
-      <button id="resumeBtn">RESUME</button><button id="pauseRestartBtn" class="ghost">RESTART</button><button id="pauseModes" class="ghost">MODES</button>
-      <div class="toggles">
-        <button class="tog" id="muteBtn" aria-label="Toggle sound"><span class="ic"></span><span class="lb">Sound</span></button>
-        <button class="tog" id="vibeBtn" aria-label="Toggle vibration" title="Vibration (V)"><span class="ic"></span><span class="lb">Haptics</span></button>
-        <button class="tog" id="padBtn" aria-label="Music" title="Music (N)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="lb">Zen pad</span></button>
+      <div class="pauseModePill" id="pauseMode">CLASSIC</div>
+      <div class="pauseStats">
+        <div class="overPill"><span>SCORE</span><b id="pauseScore">0</b></div>
+        <div class="overPill gold"><span>BEST</span><b id="pauseBest">0</b></div>
       </div>
-      <div class="hint">Drag / move to aim · release or Space to drop · P to pause</div>
+      <div class="overActions">
+        <button id="resumeBtn" class="heroBtn">RESUME</button>
+        <div class="overSubBtns"><button id="pauseModes" class="ghost">MODES</button><button id="pauseRestartBtn" class="ghost">RESTART</button></div>
+      </div>
+      <div class="toggles" id="pauseToggles">
+        <button class="tog" id="muteBtn" aria-label="Toggle sound"><span class="togTop"><span class="ic"></span><span class="lb">Sound</span></span></button>
+        <button class="tog" id="vibeBtn" aria-label="Toggle vibration" title="Vibration (V)"><span class="togTop"><span class="ic"></span><span class="lb">Haptics</span></span></button>
+        <button class="tog" id="padBtn" aria-label="Toggle ambient music" title="Music (N)"><span class="togTop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="lb">Music</span></span></button>
+      </div>
+      <div class="hint">Drag / move to aim · Release or Space to drop · &larr;/&rarr; fine aim · P pause</div>
     </div>
   </div>
 </div>
@@ -1674,7 +1723,7 @@ function gameOver() {
       '"BEST RUN EVER!! (Until the next one!)"',
       '"Not my fault. The jar is clearly rigged."',
       '"Gravity won. Mildly inconvenient. Retry."',
-      '"Jolly good stack, old chap—fancy another go?"',
+      '"Splendid effort, old chap! Fancy another go?"',
       '"Six sides, zero regrets :3 Run it back!"',
       '"Wake me when we hit Bloom... *yawn*"',
       '"Oh! You got me this far... thank you!"',
@@ -1731,21 +1780,50 @@ function restart() {
 }
 function setPaused(p) {
   if (p && state === 'playing' && layoutPending() && layoutFits()) { applyLayout(wantOff, wantWide); setTimeout(resize, 0); }
-  if (p && state === 'playing') { state = 'paused'; aiming = false; $('pauseScore').textContent = score; pausedEl.classList.remove('hidden'); }
+  if (p && state === 'playing') {
+    state = 'paused'; aiming = false;
+    $('pauseScore').textContent = score;
+    $('pauseBest').textContent = best;
+    const pm = $('pauseMode');
+    pm.textContent = mode === 'daily' ? 'DAILY · ' + todayLabel() : MODES[mode].name.toUpperCase();
+    pm.className = 'pauseModePill' + (mode === 'daily' ? ' dailyPill' : mode === 'flip' ? ' flipPill' : mode === 'zen' ? ' zenPill' : '');
+    pausedEl.classList.remove('hidden');
+  }
   else if (!p && state === 'paused') { state = 'playing'; pausedEl.classList.add('hidden'); last = performance.now(); acc = 0; }
 }
 
 // ================================================================ secret editor
 const codeModal = $('codeModal'), codeInput = $('codeInput'), codeMsg = $('codeMsg');
+let pinVal = '', pinErrT = 0;
+function renderPinDots(isErr = false) {
+  const dots = document.querySelectorAll('#pinDots .pinDot');
+  dots.forEach((d, i) => { d.classList.toggle('on', i < pinVal.length && !isErr); d.classList.toggle('err', isErr); });
+  codeInput.value = pinVal;
+}
+function pinPress(k) {
+  if (pinErrT) { clearTimeout(pinErrT); pinErrT = 0; pinVal = ''; codeMsg.textContent = ''; }
+  if (k === 'clr') { pinVal = ''; codeMsg.textContent = ''; renderPinDots(); return; }
+  if (k === 'del') { pinVal = pinVal.slice(0, -1); codeMsg.textContent = ''; renderPinDots(); return; }
+  if (!/^[0-9]$/.test(k) || pinVal.length >= 4) return;
+  pinVal += k; codeMsg.textContent = ''; renderPinDots();
+  ensureAudio(); tone(520 + pinVal.length * 70, 560 + pinVal.length * 70, 0.055, 'sine', 0.05); haptic('drop');
+  if (pinVal.length === 4) submitCode();
+}
 function openCode() {
   if (modalOpen || state === 'editor') return;
-  modalOpen = true; aiming = false; codeMsg.textContent = ''; codeInput.value = '';
-  codeModal.classList.remove('hidden'); setTimeout(() => { try { codeInput.focus(); } catch (e) {} }, 30);
+  modalOpen = true; aiming = false; pinVal = ''; codeMsg.textContent = ''; renderPinDots();
+  codeModal.classList.remove('hidden');
 }
-function closeCode() { modalOpen = false; codeModal.classList.add('hidden'); try { codeInput.blur(); } catch (e) {} last = performance.now(); acc = 0; }
+function closeCode() { if (pinErrT) { clearTimeout(pinErrT); pinErrT = 0; } modalOpen = false; pinVal = ''; renderPinDots(); codeModal.classList.add('hidden'); last = performance.now(); acc = 0; }
 function submitCode() {
-  if (codeInput.value.trim() === '1234') { closeCode(); enterEditor(); }
-  else { codeMsg.textContent = 'wrong code'; codeInput.value = ''; const card = codeModal.querySelector('.card'); card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); }
+  const v = (pinVal || codeInput.value).trim();
+  if (v === '1234') { closeCode(); enterEditor(); }
+  else {
+    codeMsg.textContent = 'WRONG CODE'; renderPinDots(true);
+    ensureAudio(); tone(220, 165, 0.16, 'triangle', 0.08);
+    const card = codeModal.querySelector('.card'); card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope');
+    pinErrT = setTimeout(() => { pinErrT = 0; pinVal = ''; renderPinDots(); }, 520);
+  }
 }
 function enterEditor() {
   state = 'editor'; tainted = true; aiming = false; dangerT = 0; physPaused = false; edTool = 'place'; edReset(); edSavedG = [gx, gy];
@@ -1914,7 +1992,7 @@ canvas.addEventListener('pointerup', e => { e.preventDefault(); if (state === 'e
 canvas.addEventListener('pointercancel', e => { if (state === 'editor') edUp(); endPointer(e, true); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 muteBtn.addEventListener('click', e => { e.preventDefault(); ensureAudio(); setMuted(!muted); });
-{ const vb = document.getElementById('vibeBtn'); if (!canVibe) vb.style.display = 'none'; vb.addEventListener('click', e => { e.preventDefault(); setVibe(!vibeOn); if (vibeOn) haptic('drop'); }); }
+{ const vb = document.getElementById('vibeBtn'); if (!canVibe) { vb.style.display = 'none'; $('pauseToggles').classList.add('two'); } vb.addEventListener('click', e => { e.preventDefault(); setVibe(!vibeOn); if (vibeOn) haptic('drop'); }); }
 document.getElementById('shakeBtn').addEventListener('click', e => { e.preventDefault(); ensureAudio(); doShake(); });
 pauseBtn.addEventListener('click', e => { e.preventDefault(); ensureAudio(); sfx.click(); if (state === 'editor') { physPaused = !physPaused; updateEditorUI(); } else setPaused(state !== 'paused'); });
 $('secretP').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openCode(); });
@@ -1928,9 +2006,15 @@ $('secretG').addEventListener('click', e => { e.preventDefault(); e.stopPropagat
   try { gClip.currentTime = 0; } catch (_) {}
   const pr = gClip.play(); $('secretG').classList.add('playing'); gDuckMusic(true);
   if (pr && pr.catch) pr.catch(() => gEnd()); });
-$('codeOk').addEventListener('click', e => { e.preventDefault(); submitCode(); });
 $('codeCancel').addEventListener('click', e => { e.preventDefault(); closeCode(); });
-codeInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); submitCode(); } else if (e.key === 'Escape') { e.preventDefault(); closeCode(); } });
+document.querySelectorAll('#pinPad .pinKey').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); pinPress(btn.dataset.pin); }));
+window.addEventListener('keydown', e => {
+  if (!modalOpen || codeModal.classList.contains('hidden')) return;
+  if (e.key >= '0' && e.key <= '9') { e.preventDefault(); e.stopPropagation(); pinPress(e.key); }
+  else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); pinPress('del'); }
+  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitCode(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCode(); }
+}, true);
 document.querySelectorAll('[data-tool]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); const t = el.dataset.tool; edTool = edTool === t && t !== 'place' ? 'place' : t; updateEditorUI(); }));
 document.querySelectorAll('#edDir button').forEach(el => el.addEventListener('click', e => { e.preventDefault(); edSetDir(+el.dataset.dir); }));
 [['edG', edSetGravity], ['edRest', edSetRest], ['edMu', edSetMu], ['edTs', edSetTime]].forEach(([id, f]) => $(id).addEventListener('input', e => f(e.target.value)));
@@ -1947,6 +2031,7 @@ $('edShowUI').addEventListener('click', e => { e.preventDefault(); edToggle('hid
 $('edClear').addEventListener('click', e => { e.preventDefault(); edPush(); for (const b of bots) burst(b.x, b.y, TIERS[b.t].grok ? '#ffffff' : TIERS[b.t].c, 4, 160, 2.5); bots = []; dangerT = 0; });
 $('edPhys').addEventListener('click', e => { e.preventDefault(); physPaused = !physPaused; updateEditorUI(); });
 $('edExit').addEventListener('click', e => { e.preventDefault(); exitEditor(); });
+$('edExitTop').addEventListener('click', e => { e.preventDefault(); exitEditor(); });
 $('shareBtn').addEventListener('click', e => { e.preventDefault(); shareScore(); });
 $('resumeBtn').addEventListener('click', e => { e.preventDefault(); setPaused(false); });
 $('pauseRestartBtn').addEventListener('click', e => { e.preventDefault(); restart(); });
@@ -2472,13 +2557,25 @@ function drawJarBack(c) {
   c.restore();
 }
 function drawJarFront(c) {
-  if (mode === 'flip') {   // sealed jar: solid glass all round, glowing orange while a flip is coming
+  if (mode === 'flip') {   // sealed jar: solid glass all round, glowing orange while a flip is coming + aurora rim pulse
     const w = nextDir >= 0 ? 0.5 + 0.5 * Math.sin(time * 14) : 0;
+    const inv = gdir !== 0 && turnT < 0;
     c.lineJoin = 'round';
-    for (const [lw, al] of [[9, 0.05], [4, 0.12], [1.6, 0.85]]) { jarPath(c, 3); c.strokeStyle = w ? `rgba(255,${Math.round(255 - 90 * w)},${Math.round(255 - 170 * w)},${al})` : `rgba(255,255,255,${al})`; c.lineWidth = lw; c.stroke(); }
+    for (const [lw, al] of [[9, 0.05], [4, 0.12], [1.6, 0.86]]) {
+      jarPath(c, 3);
+      c.strokeStyle = w ? `rgba(255,${Math.round(255 - 90 * w)},${Math.round(255 - 170 * w)},${al})` : inv ? `rgba(165,248,240,${al})` : `rgba(255,255,255,${al})`;
+      c.lineWidth = lw; c.stroke();
+    }
+    if (rimPulse.t > 0) {
+      const pk = rimPulse.t / rimPulse.max, ease = pk * pk;
+      c.save(); c.lineJoin = 'round'; jarPath(c, 3);
+      c.strokeStyle = rgba(rimPulse.color, 0.78 * ease * rimPulse.strength);
+      c.shadowColor = rimPulse.color; c.shadowBlur = 20 * ease;
+      c.lineWidth = 2.8 + 2.6 * ease; c.stroke(); c.restore();
+    }
     c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(JL + 8, ceilY + 30, 7, JB - ceilY - 80);
     // rivets on the lid
-    c.fillStyle = 'rgba(255,255,255,.55)'; for (let x = JL + 30; x < JR; x += 60) { c.beginPath(); c.arc(x, ceilY - 3, 1.6, 0, TAU); c.fill(); }
+    c.fillStyle = inv ? 'rgba(130,245,235,.72)' : 'rgba(255,255,255,.55)'; for (let x = JL + 30; x < JR; x += 60) { c.beginPath(); c.arc(x, ceilY - 3, 1.6, 0, TAU); c.fill(); }
     return;
   }
   // walls: bright where the jar is, fading as they rise above it
@@ -2508,20 +2605,28 @@ function drawJarFront(c) {
     c.lineWidth = 2.6 + 2.4 * ease; c.stroke();
     c.restore();
   }
-  // luminous rim ticks at the jar top
-  c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2);
+  // luminous rim ticks at the jar top (hidden in Zen mode for zero danger-line clutter)
+  if (mode !== 'zen') { c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2); }
 }
 function drawFlipHud(c) {
   // gravity compass (top-right inside the jar) + fill meter (top-left)
-  const ang = Math.atan2(gy, gx), cx = JR - 22, cy = ceilY + 22;
-  c.save(); c.translate(cx, cy); c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill();
-  c.rotate(ang); c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineWidth = 2.4; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(-8, 0); c.lineTo(6, 0); c.stroke(); c.beginPath(); c.moveTo(10, 0); c.lineTo(3, -5); c.lineTo(3, 5); c.closePath(); c.fill(); c.restore();
+  const ang = Math.atan2(gy, gx), cx = JR - 22, cy = ceilY + 22, inv = gdir !== 0;
+  c.save(); c.translate(cx, cy);
+  c.fillStyle = inv ? 'rgba(76,232,216,.16)' : 'rgba(255,255,255,.09)';
+  c.strokeStyle = inv ? 'rgba(110,245,232,.55)' : 'rgba(210,230,255,.26)'; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.stroke();
+  c.rotate(ang); c.strokeStyle = inv ? '#8ff7ee' : '#fff'; c.fillStyle = inv ? '#8ff7ee' : '#fff'; c.lineWidth = 2.3; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-7, 0); c.lineTo(5, 0); c.stroke(); c.beginPath(); c.moveTo(9, 0); c.lineTo(2.5, -4.5); c.lineTo(2.5, 4.5); c.closePath(); c.fill(); c.restore();
   const f = fillFrac(), k = Math.min(1, f / FILL_MAX), x0 = JL + 12, y0 = ceilY + 12, w = 96;
-  c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x0, y0, w, 6);
-  c.fillStyle = k > 0.85 ? `rgba(255,80,100,${0.75 + 0.25 * Math.sin(time * 16)})` : k > 0.65 ? '#ffb340' : '#7ee0c3'; c.fillRect(x0, y0, w * k, 6);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'left'; c.fillText('FILL ' + Math.round(k * 100) + '%', x0, y0 + 17);
-  c.textAlign = 'right'; c.fillText(turnT >= 0 ? 'FLIPPING' : flipHold > 0 ? 'SETTLING' : 'FLIP IN ' + Math.ceil(flipT) + 's', cx - 20, cy + 3);
+  c.save();
+  c.fillStyle = 'rgba(255,255,255,.11)'; c.beginPath(); c.roundRect(x0, y0, w, 6, 3); c.fill();
+  c.fillStyle = k > 0.85 ? `rgba(255,80,100,${0.75 + 0.25 * Math.sin(time * 16)})` : k > 0.65 ? '#ffb340' : '#7ee0c3';
+  if (k > 0.005) { c.beginPath(); c.roundRect(x0, y0, Math.max(5, w * k), 6, 3); c.fill(); }
+  c.fillStyle = 'rgba(225,238,255,.68)'; c.font = '800 9px system-ui,sans-serif'; c.textAlign = 'left'; c.fillText('FILL ' + Math.round(k * 100) + '%', x0, y0 + 18);
+  const phaseTxt = turnT >= 0 ? 'FLIPPING' : flipHold > 0 ? 'SETTLING' : 'FLIP IN ' + Math.ceil(flipT) + 's';
+  c.textAlign = 'right'; c.fillStyle = inv ? '#9bf7ee' : 'rgba(225,238,255,.72)';
+  c.fillText(GNAMES[gdir] + ' · ' + phaseTxt, cx - 20, cy + 3);
+  c.restore();
   // warning: big pulsing arrow toward the next gravity + countdown
   if (nextDir >= 0 && turnT < 0) {
     const n = Math.max(1, Math.ceil(flipT)), ph = flipT % 1, mx = WW / 2, my = (ceilY + JB) / 2, a = Math.atan2(GDIRS[nextDir][1], GDIRS[nextDir][0]);
@@ -2645,25 +2750,50 @@ function render(dt) {
   { const wb = shakeWobble(); if (wb) { c.translate(WW / 2 + wb.x, JB + wb.y); c.rotate(wb.rot); c.translate(-WW / 2, -JB); } }
   drawJarBack(c);
   // dropper rail + aim
-  const showAim = state === 'playing' && !modalOpen && !finale, ghostOk = mode !== 'flip' || (gdir === 0 && turnT < 0);
+  const showAim = state === 'playing' && !modalOpen && !finale, ghostOk = mode !== 'flip' || turnT < 0;
   const ax = clampAim(aimX), cr = TIERS[curTier].r;
   c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(JL + 4, DROP_Y - cr - 10); c.lineTo(JR - 4, DROP_Y - cr - 10); c.stroke();
   noRoomNow = showAim && mode === 'flip' && !dropRoom(true);
   if (showAim) {
     const Tcur = TIERS[curTier], aimCol = Tcur.grok ? '#ffffff' : Tcur.c;
-    const ty = ghostOk ? landingY(curTier, ax) : DROP_Y + cr * 0.6;
+    let tx = ax, ty = DROP_Y + cr * 0.6;
+    const gdx = mode === 'flip' ? gx : 0, gdy = mode === 'flip' ? gy : 1;
+    if (ghostOk) {
+      if (mode !== 'flip' || gdir === 0) { tx = ax; ty = landingY(curTier, ax); }
+      else {
+        // Directional swept raycast along (gdx, gdy) against sealed walls & bots
+        let bestD = 1e9;
+        if (gdx > 0.5) bestD = Math.min(bestD, (JR - cr) - ax);
+        else if (gdx < -0.5) bestD = Math.min(bestD, ax - (JL + cr));
+        if (gdy > 0.5) bestD = Math.min(bestD, (JB - cr) - DROP_Y);
+        else if (gdy < -0.5) bestD = Math.min(bestD, DROP_Y - (ceilY + cr));
+        for (const b of bots) {
+          if (b.dead) continue;
+          const rx = b.x - ax, ry = b.y - DROP_Y, proj = rx * gdx + ry * gdy;
+          if (proj <= 0) continue;
+          const perp = Math.abs(rx * gdy - ry * gdx), rr = cr + b.r;
+          if (perp < rr) {
+            const hit = proj - Math.sqrt(Math.max(0, rr * rr - perp * perp));
+            if (hit >= -0.5 && hit < bestD) bestD = hit;
+          }
+        }
+        bestD = Math.max(0, bestD);
+        tx = ax + gdx * bestD; ty = DROP_Y + gdy * bestD;
+      }
+    }
+    const sx0 = ax + gdx * cr * 0.5, sy0 = DROP_Y + gdy * cr * 0.5;
     // soft tier-colored outer light column + crisp animated inner guide line
     c.save();
-    const beamBg = c.createLinearGradient(0, DROP_Y, 0, ty);
+    const beamBg = c.createLinearGradient(sx0, sy0, tx, ty);
     beamBg.addColorStop(0, noRoomNow ? 'rgba(255,90,110,.22)' : rgba(aimCol, 0.16));
     beamBg.addColorStop(1, 'rgba(0,0,0,0)');
     c.strokeStyle = beamBg; c.lineWidth = Math.max(8, cr * 0.55); c.lineCap = 'round';
-    c.beginPath(); c.moveTo(ax, DROP_Y + cr * 0.5); c.lineTo(ax, ty); c.stroke();
+    c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(tx, ty); c.stroke();
     c.setLineDash([4, 7]); c.lineDashOffset = -time * 44;
-    const lg = c.createLinearGradient(0, DROP_Y, 0, ty);
+    const lg = c.createLinearGradient(sx0, sy0, tx, ty);
     lg.addColorStop(0, noRoomNow ? 'rgba(255,90,110,.8)' : rgba(aimCol, 0.78));
     lg.addColorStop(1, noRoomNow ? 'rgba(255,90,110,.15)' : rgba(aimCol, 0.14));
-    c.strokeStyle = lg; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, DROP_Y + cr * 0.6); c.lineTo(ax, ty); c.stroke();
+    c.strokeStyle = lg; c.lineWidth = 2; c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(tx, ty); c.stroke();
     c.restore();
     // landing ghost: outline of the current piece's real shape + synchronized magnetic heartbeat & energy arc
     matchTarget = null;
@@ -2672,11 +2802,11 @@ function render(dt) {
       let mBot = null, mDist = cr * 2.35;
       for (const b of bots) {
         if (b.dead || b.t !== curTier) continue;
-        const d = Math.hypot(b.x - ax, b.y - ty);
+        const d = Math.hypot(b.x - tx, b.y - ty);
         if (d < mDist) { mDist = d; mBot = b; }
       }
       const nearMatch = !!mBot && !aimCancel && !noRoomNow;
-      if (nearMatch) matchTarget = { ax, ty, bx: mBot.x, by: mBot.y, tier: curTier };
+      if (nearMatch) matchTarget = { ax: tx, ty, bx: mBot.x, by: mBot.y, tier: curTier };
       const hb = 0.5 + 0.5 * Math.sin(time * 9.5);
       // Synchronized magnetic lock-in ring on target bot + luminous connecting energy arc
       if (nearMatch) {
@@ -2688,24 +2818,24 @@ function render(dt) {
         c.shadowColor = aimCol; c.shadowBlur = 10 + 6 * hb;
         c.beginPath(); c.arc(mBot.x, mBot.y, mBot.r * (1.06 + 0.06 * hb), 0, TAU); c.stroke();
         // Luminous connecting energy arc between landing ghost and target bot
-        const dx = mBot.x - ax, dy = mBot.y - ty, dist = Math.hypot(dx, dy) || 1;
+        const dx = mBot.x - tx, dy = mBot.y - ty, dist = Math.hypot(dx, dy) || 1;
         const nx = -dy / dist, ny = dx / dist, bow = Math.sin(time * 12) * Math.min(10, dist * 0.18);
-        const mx = (ax + mBot.x) * 0.5 + nx * bow, my = (ty + mBot.y) * 0.5 + ny * bow;
+        const mx = (tx + mBot.x) * 0.5 + nx * bow, my = (ty + mBot.y) * 0.5 + ny * bow;
         c.lineCap = 'round';
         c.strokeStyle = rgba(aimCol, 0.45 + 0.35 * hb); c.lineWidth = 5.5 + 2 * hb;
-        c.beginPath(); c.moveTo(ax, ty); c.quadraticCurveTo(mx, my, mBot.x, mBot.y); c.stroke();
+        c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my, mBot.x, mBot.y); c.stroke();
         c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 1.8; c.shadowBlur = 6;
-        c.beginPath(); c.moveTo(ax, ty); c.quadraticCurveTo(mx, my, mBot.x, mBot.y); c.stroke();
+        c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my, mBot.x, mBot.y); c.stroke();
         // Two traveling energy motes sliding along the quadratic arc
         for (let k = 0; k < 2; k++) {
           const u = ((time * 2.1 + k * 0.5) % 1), iu = 1 - u;
-          const px = iu * iu * ax + 2 * iu * u * mx + u * u * mBot.x;
+          const px = iu * iu * tx + 2 * iu * u * mx + u * u * mBot.x;
           const py = iu * iu * ty + 2 * iu * u * my + u * u * mBot.y;
           c.fillStyle = '#ffffff'; c.beginPath(); c.arc(px, py, 2.3 + 0.8 * hb, 0, TAU); c.fill();
         }
         c.restore();
       }
-      c.save(); c.translate(ax, ty);
+      c.save(); c.translate(tx, ty);
       if (nearMatch) {
         const mg = c.createRadialGradient(0, 0, cr * 0.5, 0, 0, cr * (1.35 + 0.18 * hb));
         mg.addColorStop(0, rgba(aimCol, 0.24 + 0.16 * hb)); mg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3018,7 +3148,7 @@ function startFlip(d) {
   while (da > Math.PI + 1e-6) da -= TAU; while (da <= -Math.PI + 1e-6) da += TAU;
   ga1 = ga0 + da; gTo = d; turnT = 0; flipT = FLIP_EVERY; nextDir = -1; flipHold = FLIP_HOLD + FLIP_TURN; flips++; dangerT = 0;
   wakeAll(); for (const b of bots) { react(b, 'shock', 1.1 + Math.random() * 0.4); b.pop = Math.max(b.pop, 0.5); b.st = 0; b.ct = 0; b.ax = b.x; b.ay = b.y; }   // fresh sleep timers: nobody dozes through a flip
-  tiltKick = (da > 0 ? 1 : -1) * 4; shake = Math.max(shake, 5); sfx.whoosh(); haptic('flip');
+  tiltKick = (da > 0 ? 1 : -1) * 4; shake = Math.max(shake, 5); rimPulse = { t: 0.72, max: 0.72, color: '#4ce8d8', strength: 1.15 }; sfx.whoosh(); tone(392, d === 2 ? 587 : 494, 0.28, 'sine', 0.06, 0.04); tone(587, d === 2 ? 880 : 740, 0.32, 'triangle', 0.045, 0.09); haptic('flip');
 }
 // ---- zen: no game over; when the jar fills, the oldest little bots float away gently
 function zenStep(dt) {
@@ -3119,7 +3249,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v34' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v34' : MODES[mode].name.toUpperCase() + ' · v34';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v35' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v35' : MODES[mode].name.toUpperCase() + ' · v35';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -3139,8 +3269,9 @@ function buildModeMenu() {
     let bst = 0; try { bst = +(localStorage.getItem(bestKey(k)) || 0) || 0; } catch (e) {}
     const b = document.createElement('button'); b.className = 'modeOpt' + (k === mode ? ' cur' : ''); b.dataset.mode = k; b.style.animationDelay = (30 + i * 50) + 'ms';
     const cv = document.createElement('canvas'); cv.width = 156; cv.height = 156; b.appendChild(cv);
-    const titleStr = k === 'daily' ? 'DAILY SEED · ' + todayLabel() : MODES[k].name.toUpperCase();
-    b.insertAdjacentHTML('beforeend', '<div><b>' + titleStr + '</b><span>' + MODES[k].tag + '</span><em>' + (k === 'daily' ? 'TODAY BEST' : k === 'zen' ? 'BEST SCORE' : 'BEST') + ' ' + bst + (k === mode ? ' &middot; LAST PLAYED' : '') + '</em></div>');
+    const pills = (k === 'daily' ? '<span class="mPill date">' + todayLabel() + '</span>' : '') + (k === mode ? '<span class="mPill active">ACTIVE</span>' : '');
+    const bestTxt = (k === 'daily' ? (bst > 0 ? 'TODAY BEST ' + bst : 'FRESH DAILY SEED') : k === 'zen' ? 'BEST SCORE ' + bst : 'BEST ' + bst);
+    b.insertAdjacentHTML('beforeend', '<div class="modeBody"><div class="modeHead"><b>' + MODES[k].name.toUpperCase() + '</b>' + pills + '</div><span>' + MODES[k].tag + '</span><em>' + bestTxt + '</em></div>');
     const c = cv.getContext('2d'), [t, ex, a] = MODE_ICON[k];
     c.fillStyle = k === 'flip' ? 'rgba(60,215,205,.13)' : k === 'zen' ? 'rgba(235,175,110,.13)' : k === 'daily' ? 'rgba(255,210,90,.13)' : 'rgba(150,140,255,.12)'; c.beginPath(); c.arc(78, 78, 70, 0, TAU); c.fill();
     if (k === 'daily') { c.strokeStyle = 'rgba(255,216,110,.78)'; c.lineWidth = 4; c.setLineDash([7, 6]); c.beginPath(); c.arc(78, 78, 63, 0, TAU); c.stroke(); c.setLineDash([]); }
