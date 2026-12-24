@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v42</title>
+<title>Grok Drop · v43</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -278,7 +278,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v42</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v43</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -2304,7 +2304,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (!e.repeat) aimX = clampAim(aimX + 10); keysDown.right = true; }
   else if (k === ' ' || k === 'Enter' || k === 'ArrowDown') { ensureAudio(); if (state === 'over') restart(); else drop(); }
   else if (k === 'm' || k === 'M') setMuted(!muted);
-  else if ((k === 'g' || k === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { playGClip(); }   // v42: pressing G = tapping the title G
+  else if ((k === 'g' || k === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && state === 'playing' && !modalOpen && !colOpen && !menuOpen && !(document.activeElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable))) { playGClip(); }   // v43: keyboard G only during active gameplay (never on Run Recap/pause/editor/modals/inputs); tapping the title G is unchanged
   else if (k === 'v' || k === 'V') setVibe(!vibeOn);
   else return;
   e.preventDefault();
@@ -3910,7 +3910,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v42' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v42' : MODES[mode].name.toUpperCase() + ' · v42';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v43' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v43' : MODES[mode].name.toUpperCase() + ' · v43';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
