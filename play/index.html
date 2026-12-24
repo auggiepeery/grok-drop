@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v38</title>
+<title>Grok Drop · v39</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -50,6 +50,11 @@
   .iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(190,215,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#fff;
     display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .18s,transform .12s,border-color .18s,box-shadow .18s}
   .iconbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(210,230,255,.45);box-shadow:0 0 16px rgba(130,190,255,.22)} .iconbtn:active{transform:scale(.91)}
+  .iconbtn:focus,.card button:focus,.modeCard:focus,.pinKey:focus,.tools button:focus{outline:none}
+  .iconbtn:focus-visible,.card button:focus-visible,.modeCard:focus-visible,.pinKey:focus-visible,.tools button:focus-visible{outline:2px solid rgba(255,214,102,.88);outline-offset:2px}
+  .nb-spark{position:fixed;pointer-events:none;z-index:60;width:12px;height:12px;transform:translate(-50%,-50%) scale(0);will-change:transform,opacity;animation:nbSpark .74s cubic-bezier(.16,.84,.3,1) forwards}
+  .nb-spark::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fffbe6 0%,#ffd23f 48%,rgba(255,180,40,0) 76%);clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);filter:drop-shadow(0 0 5px rgba(255,214,80,.9))}
+  @keyframes nbSpark{0%{transform:translate(-50%,-50%) scale(.2) rotate(0deg);opacity:1}55%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));opacity:0}}
   .iconbtn svg{width:19px;height:19px}
   #main{flex:1;display:flex;min-height:0}
   #stage{position:relative;flex:1;min-width:0;min-height:0}
@@ -128,7 +133,9 @@
   .colRecPill.cyan{border-color:rgba(103,232,249,.42);background:rgba(103,232,249,.09);color:#cffafe}
   .colCard .legBadge{position:absolute;top:9px;right:9px;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1a1000;font-size:9.5px;font-weight:900;letter-spacing:1.1px;box-shadow:0 0 12px rgba(255,210,63,.55);pointer-events:none;z-index:2}
   .colCard .dapperBadge{background:linear-gradient(135deg,#ffe27a,#f4b426);color:#1a1000;box-shadow:0 0 12px rgba(255,212,90,.6)}
-  .colCard .dapperBadge.hidden{display:none}
+  .colCard .builderBadge{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1a1000;box-shadow:0 0 12px rgba(250,204,21,.62)}
+  .colCard .royalBadge{background:linear-gradient(135deg,#ffe066,#f472b6);color:#1e0a1a;box-shadow:0 0 12px rgba(244,114,182,.58)}
+  .colCard .dapperBadge.hidden,.colCard .builderBadge.hidden,.colCard .royalBadge.hidden{display:none}
   #colGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;padding:10px calc(18px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));align-content:start;align-items:stretch}
   .colHint{display:inline-block;margin-top:6px;margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(145,210,255,.3);background:rgba(120,185,255,.09);color:#b9dcff;font-size:11px;font-weight:700;letter-spacing:.8px}
   .colCard{position:relative;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(14,18,34,.42));border:1px solid rgba(185,210,255,.14);padding:8px 12px 14px;text-align:center;cursor:pointer;transition:transform .24s cubic-bezier(.2,.9,.3,1.2),border-color .22s,box-shadow .24s;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
@@ -264,7 +271,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v38</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v39</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -612,6 +619,12 @@ let matchTarget = null;
 const DAPPER_KEY = 'grokDrop.dapperHarry';
 let dapperHarry = false; try { dapperHarry = localStorage.getItem(DAPPER_KEY) === '1'; } catch (e) {}
 function setDapperHarry(v) { dapperHarry = !!v; store(DAPPER_KEY, dapperHarry ? '1' : '0'); const db = $('dapperBadge'); if (db) db.classList.toggle('hidden', !dapperHarry); }
+const BUILDER_KEY = 'grokDrop.builderBloom';
+let builderBloom = false; try { builderBloom = localStorage.getItem(BUILDER_KEY) === '1'; } catch (e) {}
+function setBuilderBloom(v) { builderBloom = !!v; store(BUILDER_KEY, builderBloom ? '1' : '0'); const bb = $('builderBadge'); if (bb) bb.classList.toggle('hidden', !builderBloom); }
+const ROYAL_KEY = 'grokDrop.royalNimbus';
+let royalNimbus = false; try { royalNimbus = localStorage.getItem(ROYAL_KEY) === '1'; } catch (e) {}
+function setRoyalNimbus(v) { royalNimbus = !!v; store(ROYAL_KEY, royalNimbus ? '1' : '0'); const rb = $('royalBadge'); if (rb) rb.classList.toggle('hidden', !royalNimbus); }
 let shownScore = 0, newBestFlashed = false, aimCancel = false;
 let nextId = 1, score = 0, best = 0;
 try { best = +(localStorage.getItem(MODES[mode].best) || 0) || 0; } catch (e) {}
@@ -762,6 +775,8 @@ const sfx = {
     noise(0.05, 120, 0.06 + k * 0.05, 'lowpass');
   },
   splendid() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => tone(f, f * 1.004, 0.26, 'triangle', 0.1, i * 0.065)); tone(2349, 2637, 0.07, 'sine', 0.06, 0.28); },
+  builder() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f * 1.006, 0.2, 'triangle', 0.095, i * 0.055)); tone(1567.98, 1760, 0.12, 'sine', 0.055, 0.23); },
+  royal() { [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => tone(f, f * 1.003, 0.3, 'triangle', 0.088, i * 0.06)); tone(1760, 2217.46, 0.18, 'sine', 0.05, 0.32); },
   bloom(tier, combo) {
     const big = tier >= 8 ? 1.15 : 1;
     // lush warm Dmaj9 / Lydian shimmer chord + soft sub-bass swell
@@ -886,6 +901,32 @@ function toast(t) {
   toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
 }
+let newBestSparkCount = 0;
+function spawnNewBestSparks(bs) {
+  if (!bs || REDUCED_MOTION) return;
+  const r = bs.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.52;
+  const N = 12;
+  newBestSparkCount += N;
+  for (let i = 0; i < N; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'nb-spark';
+    const ang = (i / N) * TAU + (Math.random() - 0.5) * 0.35;
+    const dist = 24 + Math.random() * 28;
+    const sz = 8 + Math.random() * 7;
+    sp.style.left = (cx + (Math.random() - 0.5) * r.width * 0.45).toFixed(1) + 'px';
+    sp.style.top = (cy + (Math.random() - 0.5) * r.height * 0.35).toFixed(1) + 'px';
+    sp.style.width = sz.toFixed(1) + 'px';
+    sp.style.height = sz.toFixed(1) + 'px';
+    sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+    sp.style.setProperty('--dy', (Math.sin(ang) * dist - 6).toFixed(1) + 'px');
+    sp.style.setProperty('--rot', ((Math.random() < 0.5 ? -1 : 1) * (45 + Math.random() * 90)).toFixed(0) + 'deg');
+    sp.style.animationDelay = (i * 0.018).toFixed(3) + 's';
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 860);
+  }
+}
 function addScore(n) {
   score += n;
   if (n >= 16) { scoreEl.classList.add('bump'); setTimeout(() => scoreEl.classList.remove('bump'), 130); }
@@ -894,8 +935,9 @@ function addScore(n) {
     if (!newBestFlashed && runBest > 0) {
       newBestFlashed = true;
       const bs = $('bestStat');
-      if (bs) { bs.classList.remove('newbest-flash'); void bs.offsetWidth; bs.classList.add('newbest-flash'); setTimeout(() => bs.classList.remove('newbest-flash'), 2200); }
-      [659, 880, 1175].forEach((f, i) => tone(f, f * 1.01, 0.18, 'triangle', 0.08, i * 0.055));
+      if (bs) { bs.classList.remove('newbest-flash'); void bs.offsetWidth; bs.classList.add('newbest-flash'); setTimeout(() => bs.classList.remove('newbest-flash'), 2200); spawnNewBestSparks(bs); }
+      [659.25, 880, 1174.66].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.085, i * 0.055));
+      tone(1760, 1975.53, 0.14, 'sine', 0.045, 0.16);
     }
   }
 }
@@ -1796,7 +1838,7 @@ function closeness(list, top = topReached) {   // merges still needed for the ne
   return { next: top + 1, merges: two ? 1 : null, value: have / need, pieces };
 }
 const MODE_EMOJI = { classic: '🌌', daily: '📅', flip: '🌀', zen: '🌙' };
-function shareText(info = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry }) {
+function shareText(info = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus }) {
   const row = TIERS.map((T, i) => i <= info.top ? TIER_EMOJI[i] : '▫️').join('');
   const mEmoji = MODE_EMOJI[info.mode] || '🌌';
   const mTag = info.mode === 'daily' ? 'Daily ' + todayLabel().replace(/([A-Z])([A-Z]+)/, (_, a, b) => a + b.toLowerCase()) : MODES[info.mode].name;
@@ -1804,6 +1846,8 @@ function shareText(info = overInfo || { score, best, top: topReached, merges: ru
   const flair = [];
   if (info.singularity) flair.push('★ SINGULARITY');
   if (info.dapper) flair.push('🎩 DAPPER');
+  if (info.builder) flair.push('🏗️ BUILDER');
+  if (info.royal) flair.push('👑 ROYAL');
   const wCount = info.wishes | 0;
   if (wCount > 0) flair.push('☄️ WISH ×' + wCount);
   const flairLine = flair.length ? '\n' + flair.join(' · ') : '';
@@ -1833,7 +1877,7 @@ function gameOver() {
   const isBest = !tainted && score > runBest && score > 0;
   if (!tainted && score > best) { best = score; store(bestKey(), best); }
   const cl = closeness(bots);
-  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, next: cl.next, need: cl.merges };
+  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus, next: cl.next, need: cl.merges };
   const list = bots.slice().sort((a, b) => a.y - b.y), per = Math.min(40, 600 / Math.max(1, list.length));   // all pops within 0.6 s
   const F = OVER_FREEZE * 1000, rid = runId;
   list.forEach((b, i) => setTimeout(() => {
@@ -1888,7 +1932,7 @@ function gameOver() {
 function restart() {
   wishStreak = 0;
   pendingRet = null; slapCD.clear(); slapLog = []; runId++; shakeCharges = 1; shakeT = shakeCalm = shakeCD = 0;
-  bots = []; particles = []; floats = []; snapMerges = []; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
+  bots = []; particles = []; floats = []; snapMerges = []; WISH_BURSTS.length = 0; newBestSparkCount = 0; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
   if (overAnimRaf) { cancelAnimationFrame(overAnimRaf); overAnimRaf = 0; }
   if (mode === 'daily') resetDailyRng();
   score = 0; dangerT = 0; dropQ = false; runMerges = 0; runBestChain = 1; runWishes = 0; overT = -1; overBot = dangerBot = null; overInfo = null; combo = 0; comboT = 9; shake = 0; flash = 0; aiming = false; dropCD = 0.2; topReached = 0;
@@ -1916,7 +1960,7 @@ function setPaused(p) {
     pm.className = 'pauseModePill' + (mode === 'daily' ? ' dailyPill' : mode === 'flip' ? ' flipPill' : mode === 'zen' ? ' zenPill' : '');
     pausedEl.classList.remove('hidden');
   }
-  else if (!p && state === 'paused') { state = 'playing'; pausedEl.classList.add('hidden'); last = performance.now(); acc = 0; }
+  else if (!p && state === 'paused') { state = 'playing'; pausedEl.classList.add('hidden'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); last = performance.now(); acc = 0; }
 }
 
 // ================================================================ secret editor
@@ -1941,7 +1985,7 @@ function openCode() {
   modalOpen = true; aiming = false; pinVal = ''; codeMsg.textContent = ''; renderPinDots();
   codeModal.classList.remove('hidden');
 }
-function closeCode() { if (pinErrT) { clearTimeout(pinErrT); pinErrT = 0; } modalOpen = false; pinVal = ''; renderPinDots(); codeModal.classList.add('hidden'); last = performance.now(); acc = 0; }
+function closeCode() { if (pinErrT) { clearTimeout(pinErrT); pinErrT = 0; } modalOpen = false; pinVal = ''; renderPinDots(); codeModal.classList.add('hidden'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); last = performance.now(); acc = 0; }
 function submitCode() {
   const v = (pinVal || codeInput.value).trim();
   if (v === '1234') { closeCode(); enterEditor(); }
@@ -2388,6 +2432,78 @@ function drawBot(c, t, x, y, r, o = {}) {
     c.bezierCurveTo(mw * 0.82, my0 + mh * 0.15, mw * 0.35, my0 - mh * 1.05, 0, my0 - mh * 0.35);
     c.closePath(); c.fill(); c.stroke();
   }
+  if (t === 6 && royalNimbus && !o.noDapper && r > 11) {
+    // Royal Nimbus: jaunty golden Bubble Merge crown with cyan + pink gems
+    c.save();
+    c.translate(-0.04, -0.74);
+    c.rotate(-0.13);
+    const cw = 0.56, ch = 0.34;
+    // soft shadow under crown base
+    c.fillStyle = 'rgba(20,18,40,.24)';
+    c.beginPath(); c.ellipse(0, 0.04, cw * 0.48, 0.055, 0, 0, TAU); c.fill();
+    // crown silhouette
+    const cg = c.createLinearGradient(-cw * 0.5, -ch, cw * 0.5, 0.04);
+    cg.addColorStop(0, '#fff3a1'); cg.addColorStop(0.5, '#ffd23f'); cg.addColorStop(1, '#f59e0b');
+    c.fillStyle = cg; c.strokeStyle = '#92400e'; c.lineWidth = Math.max(0.028, 1.15 / r); c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(-cw * 0.48, 0.02);
+    c.lineTo(-cw * 0.56, -ch * 0.78);
+    c.lineTo(-cw * 0.22, -ch * 0.36);
+    c.lineTo(0, -ch * 1.02);
+    c.lineTo(cw * 0.22, -ch * 0.36);
+    c.lineTo(cw * 0.56, -ch * 0.78);
+    c.lineTo(cw * 0.48, 0.02);
+    c.closePath();
+    c.fill(); c.stroke();
+    // warm base band
+    c.fillStyle = '#d97706';
+    c.fillRect(-cw * 0.46, -0.055, cw * 0.92, 0.065);
+    // tiny gold pearls atop the 3 peaks
+    c.fillStyle = '#fff9d6';
+    for (const [px, py, pr] of [[-cw * 0.56, -ch * 0.82, 0.045], [0, -ch * 1.06, 0.055], [cw * 0.56, -ch * 0.82, 0.045]]) {
+      c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill(); c.stroke();
+    }
+    // center cyan diamond gem + flanking pink gems
+    c.fillStyle = '#38bdf8';
+    c.beginPath(); c.moveTo(0, -0.21); c.lineTo(0.065, -0.14); c.lineTo(0, -0.07); c.lineTo(-0.065, -0.14); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath(); c.arc(-0.015, -0.16, 0.018, 0, TAU); c.fill();
+    c.fillStyle = '#f472b6';
+    for (const gx of [-0.17, 0.17]) { c.beginPath(); c.arc(gx, -0.11, 0.036, 0, TAU); c.fill(); }
+    c.restore();
+  }
+  if (t === 7 && builderBloom && !o.noDapper && r > 11) {
+    // Builder Bloom: cute yellow HXP builder's hard hat with center ridge, highlight & brim
+    c.save();
+    c.translate(0.02, -0.70);
+    c.rotate(-0.08);
+    const hw = 0.58, hh = 0.36;
+    // soft shadow under brim
+    c.fillStyle = 'rgba(8,30,24,.26)';
+    c.beginPath(); c.ellipse(0, 0.05, hw * 0.62, 0.07, 0, 0, TAU); c.fill();
+    // dome
+    const hg = c.createLinearGradient(0, -hh, 0, 0.04);
+    hg.addColorStop(0, '#fef08a'); hg.addColorStop(0.45, '#facc15'); hg.addColorStop(1, '#eab308');
+    c.fillStyle = hg; c.strokeStyle = '#92400e'; c.lineWidth = Math.max(0.026, 1.1 / r);
+    c.beginPath();
+    c.arc(0, 0.02, hw * 0.52, Math.PI, 0, false);
+    c.closePath();
+    c.fill(); c.stroke();
+    // center safety ridge
+    c.fillStyle = '#fde047';
+    c.beginPath();
+    c.roundRect(-0.065, -hw * 0.54, 0.13, hw * 0.52, 0.04);
+    c.fill(); c.stroke();
+    // specular highlight arc on dome
+    c.strokeStyle = 'rgba(255,255,255,.72)'; c.lineWidth = Math.max(0.024, 1.0 / r); c.lineCap = 'round';
+    c.beginPath(); c.arc(-0.05, -0.02, hw * 0.38, Math.PI * 1.15, Math.PI * 1.46); c.stroke();
+    // curved brim
+    c.fillStyle = '#eab308'; c.strokeStyle = '#92400e'; c.lineWidth = Math.max(0.026, 1.1 / r);
+    c.beginPath();
+    c.ellipse(0.02, 0.025, hw * 0.64, 0.088, 0, 0, TAU);
+    c.fill(); c.stroke();
+    c.restore();
+  }
   c.restore();
 }
 function drawMouth(c, T, ex, ey, ez, o) {
@@ -2511,7 +2627,70 @@ function drawBg(dt) {
     bctx.beginPath(); bctx.arc(s.x, s.y, s.s * 0.6, 0, TAU); bctx.fill();
   }
   bctx.globalAlpha = 1;
+  drawHolidaySnow(dt, w, h);
   drawShooting(dt, w, h);
+}
+const HOLIDAY_SNOW = (() => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); })();
+let SNOW_FLAKES = null;
+function initSnow(w, h) {
+  SNOW_FLAKES = Array.from({ length: 22 }, (_, i) => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 1.5 + Math.random() * 1.8,
+    vy: 11 + Math.random() * 13,
+    drift: 7 + Math.random() * 9,
+    ph: i * 1.37 + Math.random() * TAU,
+    a: 0.14 + Math.random() * 0.18,
+    spin: Math.random() * TAU,
+    vs: (Math.random() < 0.5 ? -1 : 1) * (0.22 + Math.random() * 0.35),
+    crystal: i % 2 === 0,
+  }));
+}
+function drawHolidaySnow(dt, w, h) {
+  if (!HOLIDAY_SNOW || REDUCED_MOTION) return;
+  if (!SNOW_FLAKES) initSnow(w, h);
+  // Exclude the jar interior so bot & drop-beam readability stays 100% untouched
+  let jL = -1, jR = -1, jT = -1, jB = -1;
+  if (canvas && view && view.scale) {
+    const cr = canvas.getBoundingClientRect();
+    jL = cr.left + view.ox + JL * view.scale - 6;
+    jR = cr.left + view.ox + JR * view.scale + 6;
+    jT = cr.top + view.oy + JT * view.scale - 6;
+    jB = cr.top + view.oy + JB * view.scale + 6;
+  }
+  bctx.save();
+  for (const f of SNOW_FLAKES) {
+    if (dt > 0) {
+      f.y += f.vy * dt;
+      f.x += Math.sin(time * 0.55 + f.ph) * f.drift * dt;
+      f.spin += f.vs * dt;
+      if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+      if (f.x < -12) f.x = w + 12;
+      if (f.x > w + 12) f.x = -12;
+    }
+    if (f.x >= jL && f.x <= jR && f.y >= jT && f.y <= jB) continue;
+    const tw = 0.78 + 0.22 * Math.sin(time * 1.4 + f.ph);
+    const al = f.a * tw;
+    bctx.strokeStyle = 'rgba(225,244,255,' + al.toFixed(3) + ')';
+    bctx.fillStyle = 'rgba(235,248,255,' + (al * 1.15).toFixed(3) + ')';
+    if (f.crystal) {
+      bctx.save();
+      bctx.translate(f.x, f.y);
+      bctx.rotate(f.spin);
+      bctx.lineWidth = 0.85;
+      const arm = f.r * 1.75;
+      for (let k = 0; k < 3; k++) {
+        const ang = (k * Math.PI) / 3;
+        const dx = Math.cos(ang) * arm, dy = Math.sin(ang) * arm;
+        bctx.beginPath(); bctx.moveTo(-dx, -dy); bctx.lineTo(dx, dy); bctx.stroke();
+      }
+      bctx.beginPath(); bctx.arc(0, 0, f.r * 0.42, 0, TAU); bctx.fill();
+      bctx.restore();
+    } else {
+      bctx.beginPath(); bctx.arc(f.x, f.y, f.r * 0.85, 0, TAU); bctx.fill();
+    }
+  }
+  bctx.restore();
 }
 // ---------------------------------------------------------------- shooting stars (background canvas only: behind jar, bots and UI)
 // pooled (no per-frame allocation besides gradients), Poisson-ish spawns every ~1.5-4 s, occasional doubles, rare bright meteors
@@ -3586,7 +3765,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v38' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v38' : MODES[mode].name.toUpperCase() + ' · v38';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v39' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v39' : MODES[mode].name.toUpperCase() + ' · v39';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -3628,7 +3807,9 @@ function openModes() {
 }
 function closeModes(chosen) {
   if (!menuOpen) return; menuOpen = false; $('modeMenu').classList.add('hidden'); document.body.classList.remove('menuopen');
-  if (!chosen && menuPausedIt && state === 'paused') setPaused(false); menuPausedIt = false; last = performance.now(); acc = 0;
+  if (!chosen && menuPausedIt && state === 'paused') setPaused(false); menuPausedIt = false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  last = performance.now(); acc = 0;
 }
 $('modeBtn').addEventListener('click', e => { e.preventDefault(); openModes(); });
 $('overModes').addEventListener('click', e => { e.preventDefault(); openModes(); });
@@ -3674,6 +3855,8 @@ function buildCollection() {
     const grokForged = T.grok && (stats.made[i] > 0 || stats.singularities > 0);
     if (grokForged) d.insertAdjacentHTML('beforeend', '<span class="legBadge">★ FORGED</span>');
     if (i === 4 && seen) d.insertAdjacentHTML('beforeend', '<span class="legBadge dapperBadge' + (dapperHarry ? '' : ' hidden') + '" id="dapperBadge">★ DAPPER</span>');
+    if (i === 6 && seen) d.insertAdjacentHTML('beforeend', '<span class="legBadge royalBadge' + (royalNimbus ? '' : ' hidden') + '" id="royalBadge">★ ROYAL</span>');
+    if (i === 7 && seen) d.insertAdjacentHTML('beforeend', '<span class="legBadge builderBadge' + (builderBloom ? '' : ' hidden') + '" id="builderBadge">★ BUILDER</span>');
     d.insertAdjacentHTML('beforeend', `<div class="nm">${seen ? T.name.toUpperCase() : '???'}</div><div class="meta">${seen ? T.shape.toUpperCase() : '???'} &middot; TIER ${i + 1}</div><div class="desc">${seen ? BIO[i] : '???'}</div><div class="cnt">${lines.join('<br>')}</div>`);
     let pd = null, lastTap = 0; const fire = () => { const now = performance.now(); if (now - lastTap < 160) return; lastTap = now; tapCard(i); };
     d.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: performance.now(), st: colGrid.scrollTop }; });
@@ -3899,21 +4082,22 @@ function drawSigFrame(c, i, W, H, seen, R, tt) {
   if (!seen) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#0b0b14'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     c.save(); c.fillStyle = 'rgba(255,255,255,.82)'; c.shadowColor = 'rgba(180,215,255,.35)'; c.shadowBlur = 6; c.font = '900 ' + Math.round(W * 0.13) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', cx, cy); c.restore(); }
   if (sig) sigFx(c, i, cx, cy, r, k, P, true);
-  if (i === 4 && seen && harryBubble) {
-    const el = colT - harryBubble.t, dur = harryBubble.dur || 5.0;
+  const cardBub = seen && colBubbles[i];
+  if (cardBub) {
+    const el = colT - cardBub.t, dur = cardBub.dur || 5.0;
     const fade = el > dur ? Math.max(0, 1 - (el - dur) / 0.7) : Math.min(1, el / 0.22);
-    if (fade <= 0) { harryBubble = null; }
+    if (fade <= 0) { delete colBubbles[i]; }
     else {
       const bx = cx + (P ? P.dx : 0), by = cy + (P ? P.dy : 0);
       const pop = el < 0.28 ? 0.65 + 0.35 * Math.sin((el / 0.28) * Math.PI * 0.65) : 1;
-      const syB = Math.max(H * 0.25, by - r * 1.22);
+      const syB = (i === 6 || i === 7) ? Math.max(H * 0.17, by - r * 1.55) : Math.max(H * 0.24, by - r * 1.24);
       c.save(); c.globalAlpha = fade; c.translate(bx, syB); c.scale(pop, pop);
-      const bw = Math.min(W * 0.68, r * 2.55), bh = Math.max(22, r * 0.64), brB = bh * 0.48;
-      c.fillStyle = '#fffaf0'; c.strokeStyle = '#ffd23f'; c.lineWidth = 2; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10;
+      const bw = Math.min(W * 0.78, Math.max(r * 2.6, cardBub.text.length * r * 0.22 + 24)), bh = Math.max(22, r * 0.64), brB = bh * 0.48;
+      c.fillStyle = '#fffaf0'; c.strokeStyle = cardBub.stroke || '#ffd23f'; c.lineWidth = 2; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10;
       c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, brB); c.fill(); c.shadowBlur = 0; c.stroke();
       c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(-5, bh / 2 - 1); c.lineTo(5, bh / 2 - 1); c.lineTo(0, bh / 2 + 7); c.closePath(); c.fill();
-      c.fillStyle = '#1b1428'; c.font = '900 ' + Math.round(Math.max(11, r * 0.34)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(harryBubble.text, 0, 1);
+      c.fillStyle = '#1b1428'; c.font = '900 ' + Math.round(Math.max(10.5, r * 0.32)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(cardBub.text, 0, 1);
       c.restore();
     }
   }
@@ -3923,23 +4107,29 @@ function drawSigFrame(c, i, W, H, seen, R, tt) {
     c.strokeStyle = '#00ff88'; c.lineWidth = 1.5; c.stroke(); }
   return { r, cy };
 }
-let colLastMove = null, harryTaps = 0, harryTapLast = 0, harryBubble = null;
+let colLastMove = null;
+const easterTaps = { 4: { n: 0, last: 0 }, 6: { n: 0, last: 0 }, 7: { n: 0, last: 0 } };
+let colBubbles = {};
 function tapCard(i) {
   const c = colCards[i]; if (!c) return;
   for (const o of colCards) o.el.classList.toggle('sel', o === c);
   c.react = c.seen ? { kind: 'sig', id: SIG_IDS[i], t: 0 } : { kind: 'wobble', id: 'locked-wobble', t: 0 };
   colLastMove = c.react.id;
   ensureAudio();
-  if (i === 4 && c.seen) {
-    const now = performance.now();
-    if (dapperHarry) { setDapperHarry(false); harryTaps = 0; harryBubble = { text: 'Cheerio!', t: colT, dur: 2.0 }; tone(660, 440, 0.16, 'triangle', 0.08); haptic('drop'); return; }
-    harryTaps = (now - harryTapLast < 4000) ? harryTaps + 1 : 1;
-    harryTapLast = now;
-    if (harryTaps >= 5) {
-      harryTaps = 0; setDapperHarry(true); harryBubble = { text: 'Splendid!', t: colT, dur: 5.5 };
-      colLastMove = 'harry-splendid';
-      sfx.splendid(); haptic('unlock');
-      return;
+  if (c.seen && easterTaps[i]) {
+    const now = performance.now(), et = easterTaps[i];
+    if (i === 4) {
+      if (dapperHarry) { setDapperHarry(false); et.n = 0; colBubbles[4] = { text: 'Cheerio!', t: colT, dur: 2.0, stroke: '#ffd23f' }; tone(660, 440, 0.16, 'triangle', 0.08); haptic('drop'); return; }
+      et.n = (now - et.last < 4000) ? et.n + 1 : 1; et.last = now;
+      if (et.n >= 5) { et.n = 0; setDapperHarry(true); colBubbles[4] = { text: 'Splendid!', t: colT, dur: 5.5, stroke: '#ffd23f' }; colLastMove = 'harry-splendid'; sfx.splendid(); haptic('unlock'); return; }
+    } else if (i === 6) {
+      if (royalNimbus) { setRoyalNimbus(false); et.n = 0; colBubbles[6] = { text: 'At ease!', t: colT, dur: 2.0, stroke: '#f472b6' }; tone(620, 415, 0.16, 'triangle', 0.08); haptic('drop'); return; }
+      et.n = (now - et.last < 4000) ? et.n + 1 : 1; et.last = now;
+      if (et.n >= 5) { et.n = 0; setRoyalNimbus(true); colBubbles[6] = { text: 'Merge royalty!', t: colT, dur: 5.5, stroke: '#f472b6' }; colLastMove = 'nimbus-royal'; sfx.royal(); haptic('unlock'); return; }
+    } else if (i === 7) {
+      if (builderBloom) { setBuilderBloom(false); et.n = 0; colBubbles[7] = { text: 'Break time!', t: colT, dur: 2.0, stroke: '#facc15' }; tone(580, 392, 0.16, 'triangle', 0.08); haptic('drop'); return; }
+      et.n = (now - et.last < 4000) ? et.n + 1 : 1; et.last = now;
+      if (et.n >= 5) { et.n = 0; setBuilderBloom(true); colBubbles[7] = { text: "Let's build!", t: colT, dur: 5.5, stroke: '#facc15' }; colLastMove = 'bloom-builder'; sfx.builder(); haptic('unlock'); return; }
     }
   }
   if (c.seen) { sigSound(i); haptic('drop'); }
@@ -3954,9 +4144,13 @@ function openCollection() {
   colLast = performance.now(); requestAnimationFrame(colFrame);
 }
 function closeCollection() {
-  if (!colOpen) return; colOpen = false; harryTaps = 0; harryBubble = null; document.body.classList.remove('colopen'); colEl.classList.add('closing'); setTimeout(() => { if (!colOpen) colEl.classList.add('hidden'); }, 220);
+  if (!colOpen) return; colOpen = false;
+  for (const k in easterTaps) easterTaps[k].n = 0;
+  colBubbles = {};
+  document.body.classList.remove('colopen'); colEl.classList.add('closing'); setTimeout(() => { if (!colOpen) colEl.classList.add('hidden'); }, 220);
   tone(660, 330, 0.18, 'sine', 0.06);
   if (colPausedIt && state === 'paused') setPaused(false); colPausedIt = false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   last = performance.now(); acc = 0;
 }
 function colFrame(now) {
@@ -4129,7 +4323,7 @@ window.GrokDrop = {
    get on() { return padOn; }, get playing() { return !!pad; }, get notes() { return pad ? pad.notes : 0; }, get ctx() { return actx ? actx.state : null; }, set: on => setPad(on), get muted() { return muted; } },
  col: { set debugHitbox(v) { colDbg = !!v; }, set freeze(v) { colFreeze = v; }, tap: i => tapCard(i), get lastMove() { return colLastMove; }, SIG_IDS, SIG_DUR, SIG_DURS, frame: (c, i, W, H, k, seen = true) => drawSigFrame(c, i, W, H, seen, k < 0 ? null : { kind: seen ? 'sig' : 'wobble', t: k }, 1.0), get reacts() { return colCards.map(o => o.react && o.react.id); } },
   openCollection, closeCollection, get colOpen() { return colOpen; }, set hold(v) { testHold = !!v; last = performance.now(); acc = 0; }, enterEditor, exitEditor, get mode() { return mode; }, setMode, openModes, closeModes, get menuOpen() { return menuOpen; },
-  get gravity() { return { gx, gy, dir: gdir, flipT, turning: turnT >= 0, nextDir, flips, hold: flipHold, ceil: ceilY }; }, flipIn(s) { flipT = s; }, fill: () => fillFrac(), get zenCleared() { return zenCleared; }, get padOn() { return padOn; }, get padPlaying() { return !!pad; }, get padShimmer() { return pad ? pad.M.st.shimmer : 0; }, setPad, get harrySir() { return dapperHarry; }, get dapperHarry() { return dapperHarry; }, set dapperHarry(v) { setDapperHarry(v); }, get matchTarget() { return matchTarget; }, get cosmicBloom() { return cosmicBloom.t; }, get dangerT() { return dangerT; }, get combo() { return combo; }, set combo(v) { combo = v | 0; comboT = 0; }, get shakeRim() { return shakeRim.t; }, contactsDbg() { const o = []; for (let k = 0; k < ccount; k++) { const C = cpool[k]; const ca = Math.cos(C.a.a), sa = Math.sin(C.a.a); o.push({ a: C.a.id, b: C.b ? C.b.id : null, nx: +C.nx.toFixed(3), ny: +C.ny.toFixed(3), px: +(C.a.x + C.ax * ca - C.ay * sa).toFixed(2), py: +(C.a.y + C.ax * sa + C.ay * ca).toFixed(2), dep: +C.dep.toFixed(2), lam: +C.lam.toFixed(3) }); } return o; }, physStats, haptic, get vibe() { return vibeOn; }, set vibe(v) { setVibe(v); }, canVibe, get finEnd() { return finEnd; }, get interaction() { return inter; }, set interactions(v) { interOn = v; if (!v) inter = null; }, interact(kind) { inter = pickInteraction(kind); return !!inter; }, hfGeom, HF: { IN: HF_IN, HOLD: HF_HOLD, OUT: HF_OUT }, pickKind, slapDbg: { get log() { return slapLog; }, get pending() { return pendingRet; }, cd: slapCD, blocked: (a, b) => slapBlocked(a, b), tick(dt) { time += dt; updateInteraction(dt); } }, get time() { return time; },
+  get gravity() { return { gx, gy, dir: gdir, flipT, turning: turnT >= 0, nextDir, flips, hold: flipHold, ceil: ceilY }; }, flipIn(s) { flipT = s; }, fill: () => fillFrac(), get zenCleared() { return zenCleared; }, get padOn() { return padOn; }, get padPlaying() { return !!pad; }, get padShimmer() { return pad ? pad.M.st.shimmer : 0; }, setPad, get harrySir() { return dapperHarry; }, get dapperHarry() { return dapperHarry; }, set dapperHarry(v) { setDapperHarry(v); }, get builderBloom() { return builderBloom; }, set builderBloom(v) { setBuilderBloom(v); }, get royalNimbus() { return royalNimbus; }, set royalNimbus(v) { setRoyalNimbus(v); }, get holidaySnow() { return HOLIDAY_SNOW; }, get snowCount() { return SNOW_FLAKES ? SNOW_FLAKES.length : 0; }, get newBestFlashed() { return newBestFlashed; }, get newBestSparkCount() { return newBestSparkCount; }, addScore, get matchTarget() { return matchTarget; }, get cosmicBloom() { return cosmicBloom.t; }, get dangerT() { return dangerT; }, get combo() { return combo; }, set combo(v) { combo = v | 0; comboT = 0; }, get shakeRim() { return shakeRim.t; }, contactsDbg() { const o = []; for (let k = 0; k < ccount; k++) { const C = cpool[k]; const ca = Math.cos(C.a.a), sa = Math.sin(C.a.a); o.push({ a: C.a.id, b: C.b ? C.b.id : null, nx: +C.nx.toFixed(3), ny: +C.ny.toFixed(3), px: +(C.a.x + C.ax * ca - C.ay * sa).toFixed(2), py: +(C.a.y + C.ax * sa + C.ay * ca).toFixed(2), dep: +C.dep.toFixed(2), lam: +C.lam.toFixed(3) }); } return o; }, physStats, haptic, get vibe() { return vibeOn; }, set vibe(v) { setVibe(v); }, canVibe, get finEnd() { return finEnd; }, get interaction() { return inter; }, set interactions(v) { interOn = v; if (!v) inter = null; }, interact(kind) { inter = pickInteraction(kind); return !!inter; }, hfGeom, HF: { IN: HF_IN, HOLD: HF_HOLD, OUT: HF_OUT }, pickKind, slapDbg: { get log() { return slapLog; }, get pending() { return pendingRet; }, cd: slapCD, blocked: (a, b) => slapBlocked(a, b), tick(dt) { time += dt; updateInteraction(dt); } }, get time() { return time; },
   shake: doShake, get shakeCharges() { return shakeCharges; }, set shakeCharges(v) { shakeCharges = v; updateShakeUI(); }, get shakeT() { return shakeT; }, get shakeCalm() { return shakeCalm; }, get shakeCD() { return shakeCD; }, catchWish: (cx = 100, cy = 100) => catchWish({ life: 0, max: 1 }, cx, cy),
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
