@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v41</title>
+<title>Grok Drop · v42</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -262,6 +262,11 @@
   }
   #ladderWrap .label{display:none}
   @media (min-aspect-ratio:1/1) and (min-width:760px){#ladderWrap .label{display:block}}
+  /* v42: silky ~250ms cosmic launch fade-in from the #060913 dark backdrop (no white flash / layout pop) */
+  html{background:#060913;color-scheme:dark}
+  @keyframes appFadeIn{from{opacity:0}to{opacity:1}}
+  body{animation:appFadeIn .25s ease-out both}
+  @media (prefers-reduced-motion:reduce){body{animation:none!important;opacity:1}}
 </style>
 </head>
 <body>
@@ -273,7 +278,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v41</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v42</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -2216,13 +2221,28 @@ $('secretP').addEventListener('click', e => { e.preventDefault(); e.stopPropagat
 // easter egg: the G plays the song clip (inside the gesture for iOS); restarts on re-tap; ducks the music; respects Sound mute (not the Music toggle)
 const gClip = new Audio('g.mp3'); gClip.preload = 'auto'; gClip.volume = 0.85; let gDuck = false;
 function gDuckMusic(on) { gDuck = on; if (!pad || !actx) return; const t = actx.currentTime; pad.lvl.gain.cancelScheduledValues(t); pad.lvl.gain.setTargetAtTime(on ? 0.0001 : pad.base, t, on ? 0.12 : 0.7); }
-function gEnd() { $('secretG').classList.remove('playing'); if (gDuck) gDuckMusic(false); }
-gClip.addEventListener('ended', gEnd); gClip.addEventListener('pause', () => { if (gClip.currentTime > 0 && gClip.ended === false && gClip.paused) gEnd(); });
-$('secretG').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ensureAudio();
+// v42: subtle rhythmic golden-amber floor pulse while the G clip plays, synced to the clip's own loudness envelope (25ms steps)
+const G_ENV = [.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.01,.02,.52,1,.69,.60,.63,.76,.67,.69,.70,.66,.69,.70,.82,.93,.88,.77,.74,.79,.50,.18,.13,.14,.07,.11,.28,.27,.78,.86,.75,.72,.63,.44,.35,.29,.38,.62,.86,.82,.79,.75,.69,.71,.60,.66,.30,.51,.51,.47,.55,.56,.56,.53,.57,.95,.91,.92,.73,.76,.62,.31,.28,.26,.25,.25,.29,.73,.79,.75,.72,.64,.72,.77,.59,.62,.52,.54,.47,.29,.25,.27,.30,.35,.39,.38,.65,.58,.62,.63,.64,.65,.64,.65,.68,.70,.68,.71,.69,.65,.64,.64,.56,.41,.31,.29,.21,.14,.07];
+const gFloor = { lvl: 0, beat: 0 };
+function gEnvAt(t) { const f = t / 0.025, i = Math.floor(f); if (i < 0 || i >= G_ENV.length) return 0; const a = G_ENV[i], b = i + 1 < G_ENV.length ? G_ENV[i + 1] : 0; return a + (b - a) * (f - i); }
+function updateGFloor(dt) {
+  const playing = !gClip.paused && !gClip.ended && $('secretG').classList.contains('playing');
+  const target = playing ? gEnvAt(gClip.currentTime) : 0;
+  // quick attack on beats, softer release, and a smooth overall fade in/out of the glow
+  gFloor.beat += (target - gFloor.beat) * Math.min(1, dt * (target > gFloor.beat ? 22 : 9));
+  gFloor.lvl += ((playing ? 1 : 0) - gFloor.lvl) * Math.min(1, dt * (playing ? 7 : 4.5));
+  if (!playing && gFloor.lvl < 0.004) { gFloor.lvl = 0; gFloor.beat = 0; }
+}
+function playGClip() {
+  ensureAudio();
   if (muted) { $('secretG').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], { duration: 220 }); return; }
   try { gClip.currentTime = 0; } catch (_) {}
   const pr = gClip.play(); $('secretG').classList.add('playing'); gDuckMusic(true);
-  if (pr && pr.catch) pr.catch(() => gEnd()); });
+  if (pr && pr.catch) pr.catch(() => gEnd());
+}
+function gEnd() { $('secretG').classList.remove('playing'); if (gDuck) gDuckMusic(false); }
+gClip.addEventListener('ended', gEnd); gClip.addEventListener('pause', () => { if (gClip.currentTime > 0 && gClip.ended === false && gClip.paused) gEnd(); });
+$('secretG').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); playGClip(); });
 $('codeCancel').addEventListener('click', e => { e.preventDefault(); closeCode(); });
 document.querySelectorAll('#pinPad .pinKey').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); pinPress(btn.dataset.pin); }));
 window.addEventListener('keydown', e => {
@@ -2284,6 +2304,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (!e.repeat) aimX = clampAim(aimX + 10); keysDown.right = true; }
   else if (k === ' ' || k === 'Enter' || k === 'ArrowDown') { ensureAudio(); if (state === 'over') restart(); else drop(); }
   else if (k === 'm' || k === 'M') setMuted(!muted);
+  else if ((k === 'g' || k === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { playGClip(); }   // v42: pressing G = tapping the title G
   else if (k === 'v' || k === 'V') setVibe(!vibeOn);
   else return;
   e.preventDefault();
@@ -3115,6 +3136,31 @@ function drawJarExtraRim(c) {
     c.restore();
   }
 }
+function drawGFloorPulse(c) {
+  // v42: warm golden-amber rhythmic pulse along the jar's bottom floor lip while the G title song clip plays
+  if (gFloor.lvl <= 0.002) return;
+  const lvl = gFloor.lvl, beat = REDUCED_MOTION ? 0.55 : gFloor.beat;
+  const a = lvl * (0.22 + 0.78 * beat);
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  // soft upward golden wash from the floor
+  const wash = c.createLinearGradient(0, JB + 3, 0, JB - 46 - 26 * beat);
+  wash.addColorStop(0, `rgba(255,196,84,${(0.30 * a).toFixed(3)})`);
+  wash.addColorStop(0.45, `rgba(255,184,70,${(0.11 * a).toFixed(3)})`);
+  wash.addColorStop(1, 'rgba(255,170,60,0)');
+  c.save(); jarPath(c, 0); c.closePath(); c.clip();
+  c.fillStyle = wash; c.fillRect(JL, JB - 80, JR - JL, 84);
+  c.restore();
+  // glowing floor lip (bottom edge + rounded corners)
+  const lip = c.createLinearGradient(JL, JB, JR, JB);
+  lip.addColorStop(0, `rgba(255,190,70,${(0.35 * a).toFixed(3)})`);
+  lip.addColorStop(0.5, `rgba(255,236,170,${(0.95 * a).toFixed(3)})`);
+  lip.addColorStop(1, `rgba(255,190,70,${(0.35 * a).toFixed(3)})`);
+  const rr = 29;
+  c.beginPath(); c.moveTo(JL - 3, JB - 70); c.lineTo(JL - 3, JB + 3 - rr); c.quadraticCurveTo(JL - 3, JB + 3, JL - 3 + rr, JB + 3); c.lineTo(JR + 3 - rr, JB + 3); c.quadraticCurveTo(JR + 3, JB + 3, JR + 3, JB + 3 - rr); c.lineTo(JR + 3, JB - 70);
+  c.strokeStyle = lip; c.shadowColor = '#ffbf47'; c.shadowBlur = 10 + 18 * beat * lvl;
+  c.lineWidth = 2.2 + 2.2 * beat; c.stroke();
+  c.restore();
+}
 function drawJarFront(c) {
   if (mode === 'flip') {   // sealed jar: solid glass all round, glowing orange while a flip is coming + aurora rim pulse
     const w = nextDir >= 0 ? 0.5 + 0.5 * Math.sin(time * 14) : 0;
@@ -3132,7 +3178,7 @@ function drawJarFront(c) {
       c.shadowColor = rimPulse.color; c.shadowBlur = 20 * ease;
       c.lineWidth = 2.8 + 2.6 * ease; c.stroke(); c.restore();
     }
-    drawJarExtraRim(c);
+    drawJarExtraRim(c);     drawGFloorPulse(c);
     c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(JL + 8, ceilY + 30, 7, JB - ceilY - 80);
     // rivets on the lid
     c.fillStyle = inv ? 'rgba(130,245,235,.72)' : 'rgba(255,255,255,.55)'; for (let x = JL + 30; x < JR; x += 60) { c.beginPath(); c.arc(x, ceilY - 3, 1.6, 0, TAU); c.fill(); }
@@ -3165,7 +3211,7 @@ function drawJarFront(c) {
     c.lineWidth = 2.6 + 2.4 * ease; c.stroke();
     c.restore();
   }
-  drawJarExtraRim(c);
+  drawJarExtraRim(c);   drawGFloorPulse(c);
   // luminous rim ticks at the jar top (hidden in Zen mode for zero danger-line clutter)
   if (mode !== 'zen') { c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2); }
 }
@@ -3864,7 +3910,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v41' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v41' : MODES[mode].name.toUpperCase() + ' · v41';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v42' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v42' : MODES[mode].name.toUpperCase() + ' · v42';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -4324,6 +4370,7 @@ function update(dt) {
   }
   if (rimPulse.t > 0) rimPulse.t = Math.max(0, rimPulse.t - dt);
   if (shakeRim.t > 0) shakeRim.t = Math.max(0, shakeRim.t - dt);
+  updateGFloor(dt);
   if (cosmicBloom.t > 0) cosmicBloom.t = Math.max(0, cosmicBloom.t - dt);
   if (state === 'playing' && !modalOpen && !colOpen && !menuOpen && !finale) {
     const kDir = (keysDown.right ? 1 : 0) - (keysDown.left ? 1 : 0);
@@ -4419,7 +4466,7 @@ window.GrokDrop = {
     },
    spawnCatch() { spawnShooting(innerWidth, innerHeight, false, null); const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0); if (m) catchWish(m, m.x, m.y); return !!m; },
    spawnMiss() { spawnShooting(innerWidth, innerHeight, false, null); const m = SH_POOL.find(o => o.on && !o.hole && !o.caught && o.life === 0); if (m) m.life = m.max; return !!m; } },
- gclip: { get playing() { return !gClip.paused; }, get t() { return gClip.currentTime; }, get ducked() { return gDuck; }, get musicGain() { return pad ? pad.lvl.gain.value : null; } },
+ gclip: { get floorLvl() { return gFloor.lvl; }, get floorBeat() { return gFloor.beat; }, get playing() { return !gClip.paused; }, get t() { return gClip.currentTime; }, get ducked() { return gDuck; }, get musicGain() { return pad ? pad.lvl.gain.value : null; } },
  music: { render: async (sec, zen) => { const [L, R] = await renderMusicOffline(sec, zen); let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
      const n = L.length, b = new Int16Array(n * 2), k = pk > 0 ? 0.5 / pk : 1; for (let i = 0; i < n; i++) { b[2 * i] = L[i] * k * 32767; b[2 * i + 1] = R[i] * k * 32767; }
      let str = ''; const u = new Uint8Array(b.buffer); for (let i = 0; i < u.length; i += 32768) str += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return { b64: btoa(str), peak: pk }; },
