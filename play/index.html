@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v39</title>
+<title>Grok Drop · v40</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -39,6 +39,8 @@
   .label{font-size:10px;letter-spacing:2.5px;font-weight:700;color:rgba(255,255,255,.5)}
   .val{font-size:25px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;transition:transform .12s,text-shadow .2s;transform-origin:left center}
   .val.bump{transform:scale(1.2);text-shadow:0 0 14px rgba(255,255,255,.8)}
+  .val.milestone-shimmer{animation:scoreShimmer 1.05s cubic-bezier(.22,1,.36,1) both}
+  @keyframes scoreShimmer{0%{transform:scale(1);color:#fff;text-shadow:0 0 0 rgba(255,214,80,0)}22%{transform:scale(1.24);color:#fff4b8;text-shadow:0 0 18px rgba(255,214,80,.95),0 0 34px rgba(255,175,40,.65)}62%{transform:scale(1.06);color:#ffe484;text-shadow:0 0 14px rgba(255,214,80,.7)}100%{transform:scale(1);color:#fff;text-shadow:none}}
   .best .val{font-size:17px;color:rgba(255,255,255,.72)}
   .title{font-weight:900;font-size:17px;letter-spacing:5px;text-align:center;flex:1;white-space:nowrap;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.45)}
   .title small{display:block;font-size:9px;letter-spacing:3px;font-weight:600;color:rgba(255,255,255,.45);text-shadow:none}
@@ -118,34 +120,34 @@
   #colBtn{position:relative}
   #colBtn.new::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ffd23f;box-shadow:0 0 10px #ffd23f;animation:newdot 1.1s ease-in-out infinite}
   @keyframes newdot{50%{transform:scale(1.5);opacity:.6}}
-  .colHead{display:flex;align-items:flex-start;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 6px calc(18px + env(safe-area-inset-left));gap:10px}
+  .colHead{display:flex;align-items:flex-start;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 4px calc(18px + env(safe-area-inset-left));gap:10px}
   .colHead>div{min-width:0;flex:1}
   .wishPlaque{display:none}
   .colTitle{font-weight:900;letter-spacing:5px;font-size:18px;text-shadow:0 0 18px rgba(255,255,255,.45)}
   .colSub{font-size:11px;letter-spacing:1.4px;color:rgba(255,255,255,.6);margin-top:4px}
-  .colProg{width:min(340px,100%);height:5px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+  .colProg{width:min(340px,100%);height:5px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
   .colProgFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#4cc9f0,#a78bfa,#ffd23f);box-shadow:0 0 10px rgba(167,139,250,.6);transition:width .45s cubic-bezier(.2,.9,.3,1)}
-  .colRecRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+  .colRecRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
   .colRecPill{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid rgba(165,205,255,.28);background:rgba(130,175,255,.09);color:#d7e8ff;font-size:10.5px;font-weight:800;letter-spacing:.75px;white-space:nowrap}
   .colRecPill b{color:#fff;font-variant-numeric:tabular-nums}
   .colRecPill.gold{border-color:rgba(255,214,120,.45);background:rgba(255,214,120,.09);color:#ffe2a6}
   .colRecPill.violet{border-color:rgba(192,132,252,.48);background:rgba(167,139,250,.13);color:#e9d5ff}
   .colRecPill.cyan{border-color:rgba(103,232,249,.42);background:rgba(103,232,249,.09);color:#cffafe}
-  .colCard .legBadge{position:absolute;top:9px;right:9px;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1a1000;font-size:9.5px;font-weight:900;letter-spacing:1.1px;box-shadow:0 0 12px rgba(255,210,63,.55);pointer-events:none;z-index:2}
+  .colCard .legBadge{position:absolute;top:5px;right:6px;padding:1.5px 6px;border-radius:999px;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#1a1000;font-size:8.5px;font-weight:900;letter-spacing:.9px;box-shadow:0 0 12px rgba(255,210,63,.55);pointer-events:none;z-index:2}
   .colCard .dapperBadge{background:linear-gradient(135deg,#ffe27a,#f4b426);color:#1a1000;box-shadow:0 0 12px rgba(255,212,90,.6)}
   .colCard .builderBadge{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1a1000;box-shadow:0 0 12px rgba(250,204,21,.62)}
   .colCard .royalBadge{background:linear-gradient(135deg,#ffe066,#f472b6);color:#1e0a1a;box-shadow:0 0 12px rgba(244,114,182,.58)}
   .colCard .dapperBadge.hidden,.colCard .builderBadge.hidden,.colCard .royalBadge.hidden{display:none}
-  #colGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;padding:10px calc(18px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));align-content:start;align-items:stretch}
-  .colHint{display:inline-block;margin-top:6px;margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(145,210,255,.3);background:rgba(120,185,255,.09);color:#b9dcff;font-size:11px;font-weight:700;letter-spacing:.8px}
-  .colCard{position:relative;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(14,18,34,.42));border:1px solid rgba(185,210,255,.14);padding:8px 12px 14px;text-align:center;cursor:pointer;transition:transform .24s cubic-bezier(.2,.9,.3,1.2),border-color .22s,box-shadow .24s;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+  #colGrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;padding:6px calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));align-content:start;align-items:stretch}
+  .colHint{display:inline-block;margin-top:4px;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid rgba(145,210,255,.3);background:rgba(120,185,255,.09);color:#b9dcff;font-size:10.5px;font-weight:700;letter-spacing:.8px}
+  .colCard{position:relative;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(14,18,34,.42));border:1px solid rgba(185,210,255,.14);padding:6px 10px 9px;text-align:center;cursor:pointer;transition:transform .24s cubic-bezier(.2,.9,.3,1.2),border-color .22s,box-shadow .24s;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
   .colCard:not(.locked):hover{transform:translateY(-4px);border-color:rgba(210,230,255,.38);box-shadow:0 12px 26px rgba(0,0,0,.4),0 0 24px rgba(130,175,255,.18),inset 0 1px 0 rgba(255,255,255,.18)}
   .colCard.sel{transform:scale(1.04);border-color:rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 34px rgba(160,145,255,.34)}
-  .colCard canvas{width:100%;aspect-ratio:1/1;display:block;pointer-events:none}
+  .colCard canvas{width:84%;margin:0 auto;aspect-ratio:1/1;display:block;pointer-events:none}
   .colCard .nm{font-weight:900;letter-spacing:2px;font-size:15px}
-  .colCard .meta{font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.5);margin:2px 0 6px}
-  .colCard .desc{font-size:12px;line-height:1.35;color:rgba(255,255,255,.78);min-height:48px}
-  .colCard .cnt{font-size:11px;margin-top:8px;color:#ffd23f;font-weight:700;letter-spacing:.4px;line-height:1.5}
+  .colCard .meta{font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.5);margin:1px 0 4px}
+  .colCard .desc{font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.78);min-height:42px}
+  .colCard .cnt{font-size:10.5px;margin-top:5px;color:#ffd23f;font-weight:700;letter-spacing:.4px;line-height:1.4}
   .colCard.locked .nm,.colCard.locked .desc{color:rgba(255,255,255,.32)}
   .colCard.locked .cnt{color:rgba(255,255,255,.3)}
   @media (max-width:520px){.colHead{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}.colRecRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}.colRecPill{padding:3px 6px;font-size:9.5px;letter-spacing:.45px}.colHint{margin-left:0;font-size:10px;padding:2px 8px}#colGrid{grid-template-columns:repeat(2,1fr);gap:10px;padding:8px calc(10px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}.colCard{padding:4px 8px 10px}.colCard .desc{font-size:11px;min-height:58px}.colTitle{font-size:15px;letter-spacing:3px}}
@@ -271,7 +273,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v39</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v40</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -626,6 +628,11 @@ const ROYAL_KEY = 'grokDrop.royalNimbus';
 let royalNimbus = false; try { royalNimbus = localStorage.getItem(ROYAL_KEY) === '1'; } catch (e) {}
 function setRoyalNimbus(v) { royalNimbus = !!v; store(ROYAL_KEY, royalNimbus ? '1' : '0'); const rb = $('royalBadge'); if (rb) rb.classList.toggle('hidden', !royalNimbus); }
 let shownScore = 0, newBestFlashed = false, aimCancel = false;
+const SCORE_MILESTONES = [1000, 5000, 10000];
+let nextMilestoneIdx = 0, lastMilestone = 0, milestoneTimer = 0;
+const HINT_KEY = 'grokDrop.seenHint';
+let hintSeen = false; try { hintSeen = localStorage.getItem(HINT_KEY) === '1'; } catch (e) {}
+let hintAlpha = 1;
 let nextId = 1, score = 0, best = 0;
 try { best = +(localStorage.getItem(MODES[mode].best) || 0) || 0; } catch (e) {}
 let curTier = 0, nextTier = 0, topReached = 0;
@@ -930,6 +937,16 @@ function spawnNewBestSparks(bs) {
 function addScore(n) {
   score += n;
   if (n >= 16) { scoreEl.classList.add('bump'); setTimeout(() => scoreEl.classList.remove('bump'), 130); }
+  if (nextMilestoneIdx < SCORE_MILESTONES.length && score >= SCORE_MILESTONES[nextMilestoneIdx]) {
+    let hitIdx = nextMilestoneIdx;
+    while (nextMilestoneIdx < SCORE_MILESTONES.length && score >= SCORE_MILESTONES[nextMilestoneIdx]) { hitIdx = nextMilestoneIdx; nextMilestoneIdx++; }
+    lastMilestone = SCORE_MILESTONES[hitIdx];
+    scoreEl.classList.remove('milestone-shimmer'); void scoreEl.offsetWidth; scoreEl.classList.add('milestone-shimmer');
+    clearTimeout(milestoneTimer); milestoneTimer = setTimeout(() => scoreEl.classList.remove('milestone-shimmer'), 1120);
+    const mNotes = [[587.33, 880], [739.99, 1174.66], [880, 1479.98]][hitIdx] || [587.33, 880];
+    tone(mNotes[0], mNotes[0] * 1.006, 0.24, 'triangle', 0.068, 0);
+    tone(mNotes[1], mNotes[1] * 1.008, 0.32, 'sine', 0.062, 0.075);
+  }
   if (!tainted && score > best) {
     best = score; bestEl.textContent = best; store(bestKey(), best);
     if (!newBestFlashed && runBest > 0) {
@@ -1822,6 +1839,7 @@ function drop() {
   const b = makeBot(curTier, clampAim(aimX), DROP_Y, 0); b.vy = 120; b.chain = ++dropSeq; stat('dropped', b.t); react(b, 'happy', 0.7); b.pop = 0.5;
   bots.push(b);
   curTier = nextTier; nextTier = randTier(); drawNext(); drawLadder();
+  if (!hintSeen) { hintSeen = true; store(HINT_KEY, '1'); }
   dropCD = DROP_CD; readyAnim = 0; sfx.drop(); haptic('drop');
   return true;
 }
@@ -1932,7 +1950,8 @@ function gameOver() {
 function restart() {
   wishStreak = 0;
   pendingRet = null; slapCD.clear(); slapLog = []; runId++; shakeCharges = 1; shakeT = shakeCalm = shakeCD = 0;
-  bots = []; particles = []; floats = []; snapMerges = []; WISH_BURSTS.length = 0; newBestSparkCount = 0; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
+  bots = []; particles = []; floats = []; snapMerges = []; WISH_BURSTS.length = 0; newBestSparkCount = 0; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; nextMilestoneIdx = 0; lastMilestone = 0; scoreEl.classList.remove('milestone-shimmer'); aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
+  const totDropped = stats.dropped.reduce((a, b) => a + b, 0); if (totDropped > 0 && !hintSeen) { hintSeen = true; store(HINT_KEY, '1'); } hintAlpha = hintSeen ? 0 : 1;
   if (overAnimRaf) { cancelAnimationFrame(overAnimRaf); overAnimRaf = 0; }
   if (mode === 'daily') resetDailyRng();
   score = 0; dangerT = 0; dropQ = false; runMerges = 0; runBestChain = 1; runWishes = 0; overT = -1; overBot = dangerBot = null; overInfo = null; combo = 0; comboT = 9; shake = 0; flash = 0; aiming = false; dropCD = 0.2; topReached = 0;
@@ -2502,6 +2521,37 @@ function drawBot(c, t, x, y, r, o = {}) {
     c.beginPath();
     c.ellipse(0.02, 0.025, hw * 0.64, 0.088, 0, 0, TAU);
     c.fill(); c.stroke();
+    // coral-pink bow tucked cleanly on the right side of the hard hat (HXP bot cameo!)
+    c.save();
+    c.translate(0.26, -0.13);
+    c.rotate(0.34);
+    c.scale(1.32, 1.32);
+    const bowLw = Math.max(0.022, 0.95 / r);
+    const bg = c.createLinearGradient(0, -0.11, 0, 0.11);
+    bg.addColorStop(0, '#ff94b8'); bg.addColorStop(0.55, '#ff6b9d'); bg.addColorStop(1, '#e11d74');
+    c.fillStyle = bg; c.strokeStyle = '#881337'; c.lineWidth = bowLw; c.lineJoin = 'round';
+    // left loop
+    c.beginPath();
+    c.moveTo(-0.01, 0);
+    c.bezierCurveTo(-0.10, -0.125, -0.22, -0.075, -0.195, 0.01);
+    c.bezierCurveTo(-0.175, 0.095, -0.075, 0.105, -0.01, 0.01);
+    c.closePath(); c.fill(); c.stroke();
+    // right loop
+    c.beginPath();
+    c.moveTo(0.01, 0);
+    c.bezierCurveTo(0.10, -0.125, 0.22, -0.075, 0.195, 0.01);
+    c.bezierCurveTo(0.175, 0.095, 0.075, 0.105, 0.01, 0.01);
+    c.closePath(); c.fill(); c.stroke();
+    // tiny upper sheen dots on loops
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    c.beginPath(); c.ellipse(-0.105, -0.032, 0.032, 0.016, -0.3, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(0.105, -0.032, 0.032, 0.016, 0.3, 0, TAU); c.fill();
+    // center knot
+    c.fillStyle = '#ff4785'; c.strokeStyle = '#881337'; c.lineWidth = bowLw;
+    c.beginPath(); c.ellipse(0, 0.005, 0.052, 0.048, 0, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.7)';
+    c.beginPath(); c.arc(-0.012, -0.012, 0.015, 0, TAU); c.fill();
+    c.restore();
     c.restore();
   }
   c.restore();
@@ -3426,6 +3476,28 @@ function render(dt) {
     drawBot(c, s.b.t, bx1, by1, s.b.r * (1 - 0.08 * e), { a: s.b.a, sx: 1 + 0.1 * e, sy: 1 - 0.08 * e, happy: 1, expr: 'happy' });
   }
   drawInteraction(c);
+  // Whisper-light first-drop onboarding hint (only on brand-new player's first drop, zero modal popups)
+  if (hintSeen && hintAlpha > 0) hintAlpha = Math.max(0, hintAlpha - 0.055);
+  if (state === 'playing' && !modalOpen && !colOpen && !menuOpen && hintAlpha > 0.01) {
+    const isTouchUI = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && innerWidth <= 760);
+    const hTxt = isTouchUI ? 'Drag to aim · Release to drop' : 'Move to aim · Click or Space to drop';
+    const breath = 0.72 + 0.22 * Math.sin(time * 2.3);
+    const ha = hintAlpha * breath;
+    const hy = JT + (JB - JT) * 0.54;
+    c.save();
+    c.globalAlpha = ha;
+    c.font = '700 13px system-ui,-apple-system,sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const tw = c.measureText(hTxt).width;
+    const pw = Math.min(JR - JL - 28, tw + 28), ph = 30;
+    c.fillStyle = 'rgba(10,16,34,.52)';
+    c.strokeStyle = 'rgba(195,220,255,.28)';
+    c.lineWidth = 1;
+    c.beginPath(); c.roundRect(WW / 2 - pw / 2, hy - ph / 2, pw, ph, 15); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(235,244,255,.92)';
+    c.fillText(hTxt, WW / 2, hy + 0.5);
+    c.restore();
+  }
   drawJarFront(c);
   if (mode === 'flip' && state !== 'editor') drawFlipHud(c);
   if (cosmicBloom.t > 0) {
@@ -3765,7 +3837,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v39' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v39' : MODES[mode].name.toUpperCase() + ' · v39';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v40' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v40' : MODES[mode].name.toUpperCase() + ' · v40';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -4090,13 +4162,16 @@ function drawSigFrame(c, i, W, H, seen, R, tt) {
     else {
       const bx = cx + (P ? P.dx : 0), by = cy + (P ? P.dy : 0);
       const pop = el < 0.28 ? 0.65 + 0.35 * Math.sin((el / 0.28) * Math.PI * 0.65) : 1;
-      const syB = (i === 6 || i === 7) ? Math.max(H * 0.17, by - r * 1.55) : Math.max(H * 0.24, by - r * 1.24);
-      c.save(); c.globalAlpha = fade; c.translate(bx, syB); c.scale(pop, pop);
-      const bw = Math.min(W * 0.78, Math.max(r * 2.6, cardBub.text.length * r * 0.22 + 24)), bh = Math.max(22, r * 0.64), brB = bh * 0.48;
-      c.fillStyle = '#fffaf0'; c.strokeStyle = cardBub.stroke || '#ffd23f'; c.lineWidth = 2; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10;
+      const bw = Math.min(W * 0.68, Math.max(r * 2.25, cardBub.text.length * r * 0.195 + 18)), bh = Math.max(20, r * 0.56), brB = bh * 0.48;
+      // Anchor cleanly below the top-right ★ badge and left-biased so pill, bubble, and crown/hard-hat never touch
+      const bubX = Math.max(bw / 2 + 3, Math.min(W - bw / 2 - 4, bx - W * 0.13));
+      const syB = (i === 6 || i === 7) ? Math.max(bh / 2 + 19, by - r * 1.44) : Math.max(bh / 2 + 19, by - r * 1.26);
+      const tailX = Math.max(-bw * 0.28, Math.min(bw * 0.28, bx - bubX));
+      c.save(); c.globalAlpha = fade; c.translate(bubX, syB); c.scale(pop, pop);
+      c.fillStyle = '#fffaf0'; c.strokeStyle = cardBub.stroke || '#ffd23f'; c.lineWidth = 2; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 9;
       c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, brB); c.fill(); c.shadowBlur = 0; c.stroke();
-      c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(-5, bh / 2 - 1); c.lineTo(5, bh / 2 - 1); c.lineTo(0, bh / 2 + 7); c.closePath(); c.fill();
-      c.fillStyle = '#1b1428'; c.font = '900 ' + Math.round(Math.max(10.5, r * 0.32)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(tailX - 5, bh / 2 - 1); c.lineTo(tailX + 5, bh / 2 - 1); c.lineTo(tailX + 2, bh / 2 + 6); c.closePath(); c.fill();
+      c.fillStyle = '#1b1428'; c.font = '900 ' + Math.round(Math.max(10, r * 0.295)) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(cardBub.text, 0, 1);
       c.restore();
     }
@@ -4323,7 +4398,7 @@ window.GrokDrop = {
    get on() { return padOn; }, get playing() { return !!pad; }, get notes() { return pad ? pad.notes : 0; }, get ctx() { return actx ? actx.state : null; }, set: on => setPad(on), get muted() { return muted; } },
  col: { set debugHitbox(v) { colDbg = !!v; }, set freeze(v) { colFreeze = v; }, tap: i => tapCard(i), get lastMove() { return colLastMove; }, SIG_IDS, SIG_DUR, SIG_DURS, frame: (c, i, W, H, k, seen = true) => drawSigFrame(c, i, W, H, seen, k < 0 ? null : { kind: seen ? 'sig' : 'wobble', t: k }, 1.0), get reacts() { return colCards.map(o => o.react && o.react.id); } },
   openCollection, closeCollection, get colOpen() { return colOpen; }, set hold(v) { testHold = !!v; last = performance.now(); acc = 0; }, enterEditor, exitEditor, get mode() { return mode; }, setMode, openModes, closeModes, get menuOpen() { return menuOpen; },
-  get gravity() { return { gx, gy, dir: gdir, flipT, turning: turnT >= 0, nextDir, flips, hold: flipHold, ceil: ceilY }; }, flipIn(s) { flipT = s; }, fill: () => fillFrac(), get zenCleared() { return zenCleared; }, get padOn() { return padOn; }, get padPlaying() { return !!pad; }, get padShimmer() { return pad ? pad.M.st.shimmer : 0; }, setPad, get harrySir() { return dapperHarry; }, get dapperHarry() { return dapperHarry; }, set dapperHarry(v) { setDapperHarry(v); }, get builderBloom() { return builderBloom; }, set builderBloom(v) { setBuilderBloom(v); }, get royalNimbus() { return royalNimbus; }, set royalNimbus(v) { setRoyalNimbus(v); }, get holidaySnow() { return HOLIDAY_SNOW; }, get snowCount() { return SNOW_FLAKES ? SNOW_FLAKES.length : 0; }, get newBestFlashed() { return newBestFlashed; }, get newBestSparkCount() { return newBestSparkCount; }, addScore, get matchTarget() { return matchTarget; }, get cosmicBloom() { return cosmicBloom.t; }, get dangerT() { return dangerT; }, get combo() { return combo; }, set combo(v) { combo = v | 0; comboT = 0; }, get shakeRim() { return shakeRim.t; }, contactsDbg() { const o = []; for (let k = 0; k < ccount; k++) { const C = cpool[k]; const ca = Math.cos(C.a.a), sa = Math.sin(C.a.a); o.push({ a: C.a.id, b: C.b ? C.b.id : null, nx: +C.nx.toFixed(3), ny: +C.ny.toFixed(3), px: +(C.a.x + C.ax * ca - C.ay * sa).toFixed(2), py: +(C.a.y + C.ax * sa + C.ay * ca).toFixed(2), dep: +C.dep.toFixed(2), lam: +C.lam.toFixed(3) }); } return o; }, physStats, haptic, get vibe() { return vibeOn; }, set vibe(v) { setVibe(v); }, canVibe, get finEnd() { return finEnd; }, get interaction() { return inter; }, set interactions(v) { interOn = v; if (!v) inter = null; }, interact(kind) { inter = pickInteraction(kind); return !!inter; }, hfGeom, HF: { IN: HF_IN, HOLD: HF_HOLD, OUT: HF_OUT }, pickKind, slapDbg: { get log() { return slapLog; }, get pending() { return pendingRet; }, cd: slapCD, blocked: (a, b) => slapBlocked(a, b), tick(dt) { time += dt; updateInteraction(dt); } }, get time() { return time; },
+  get gravity() { return { gx, gy, dir: gdir, flipT, turning: turnT >= 0, nextDir, flips, hold: flipHold, ceil: ceilY }; }, flipIn(s) { flipT = s; }, fill: () => fillFrac(), get zenCleared() { return zenCleared; }, get padOn() { return padOn; }, get padPlaying() { return !!pad; }, get padShimmer() { return pad ? pad.M.st.shimmer : 0; }, setPad, get harrySir() { return dapperHarry; }, get dapperHarry() { return dapperHarry; }, set dapperHarry(v) { setDapperHarry(v); }, get builderBloom() { return builderBloom; }, set builderBloom(v) { setBuilderBloom(v); }, get royalNimbus() { return royalNimbus; }, set royalNimbus(v) { setRoyalNimbus(v); }, get holidaySnow() { return HOLIDAY_SNOW; }, get snowCount() { return SNOW_FLAKES ? SNOW_FLAKES.length : 0; }, get newBestFlashed() { return newBestFlashed; }, get newBestSparkCount() { return newBestSparkCount; }, get lastMilestone() { return lastMilestone; }, get nextMilestoneIdx() { return nextMilestoneIdx; }, get hintSeen() { return hintSeen; }, get hintAlpha() { return hintAlpha; }, addScore, get matchTarget() { return matchTarget; }, get cosmicBloom() { return cosmicBloom.t; }, get dangerT() { return dangerT; }, get combo() { return combo; }, set combo(v) { combo = v | 0; comboT = 0; }, get shakeRim() { return shakeRim.t; }, contactsDbg() { const o = []; for (let k = 0; k < ccount; k++) { const C = cpool[k]; const ca = Math.cos(C.a.a), sa = Math.sin(C.a.a); o.push({ a: C.a.id, b: C.b ? C.b.id : null, nx: +C.nx.toFixed(3), ny: +C.ny.toFixed(3), px: +(C.a.x + C.ax * ca - C.ay * sa).toFixed(2), py: +(C.a.y + C.ax * sa + C.ay * ca).toFixed(2), dep: +C.dep.toFixed(2), lam: +C.lam.toFixed(3) }); } return o; }, physStats, haptic, get vibe() { return vibeOn; }, set vibe(v) { setVibe(v); }, canVibe, get finEnd() { return finEnd; }, get interaction() { return inter; }, set interactions(v) { interOn = v; if (!v) inter = null; }, interact(kind) { inter = pickInteraction(kind); return !!inter; }, hfGeom, HF: { IN: HF_IN, HOLD: HF_HOLD, OUT: HF_OUT }, pickKind, slapDbg: { get log() { return slapLog; }, get pending() { return pendingRet; }, cd: slapCD, blocked: (a, b) => slapBlocked(a, b), tick(dt) { time += dt; updateInteraction(dt); } }, get time() { return time; },
   shake: doShake, get shakeCharges() { return shakeCharges; }, set shakeCharges(v) { shakeCharges = v; updateShakeUI(); }, get shakeT() { return shakeT; }, get shakeCalm() { return shakeCalm; }, get shakeCD() { return shakeCD; }, catchWish: (cx = 100, cy = 100) => catchWish({ life: 0, max: 1 }, cx, cy),
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
