@@ -152,6 +152,19 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
   .table .hide-sm{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.draw{stroke-dashoffset:0}.bar{transform:none}}
+
+@media (max-width:480px){
+  .wrap{padding:0 18px}
+  .nav .wrap{height:58px}
+  .hero{padding:92px 0 54px}
+  .hero h1{font-size:clamp(30px,8.8vw,40px);line-height:1.12}
+  .hero p.lead{font-size:15.5px;line-height:1.55}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+  .hero-cta .btn{padding:12px 20px;font-size:15px}
+  .metrics{gap:14px}
+  .cta{padding:26px 20px}
+  footer .wrap{flex-direction:column;align-items:flex-start;gap:10px}
+}
 </style>
 </head>
 <body>
@@ -162,7 +175,7 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0f1730" stroke="#24335c"/><ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#8aa8ff" stroke-width="1.6" transform="rotate(-25 16 16)"/><circle cx="16" cy="16" r="4.6" fill="#7cf3d0"/><circle cx="27" cy="11" r="1.8" fill="#ffb86b"/></svg>
       <span>Singularity Labs<small>Gravitational Aggregation</small></span>
     </a>
-    <a class="btn btn-primary btn-sm cta-sm" href="play/?v=32" data-try>Try it</a>
+    <a class="btn btn-primary btn-sm cta-sm" href="play/?v=33" data-try>Try it</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" stroke-width="2"/></svg></button>
     <ul id="menu">
       <li><a href="#research">Research</a></li>
@@ -182,7 +195,7 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
     <h1>How small things <em>merge into giants.</em></h1>
     <p class="lead">Singularity Labs is an independent research group modelling gravitational aggregation: how dust, droplets and bodies collide, combine and grow, one merger at a time. Drop a particle in and watch the physics unfold.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="play/?v=32" id="try-hero" data-try>
+      <a class="btn btn-primary" href="play/?v=33" id="try-hero" data-try>
         Try it
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -298,3 +311,161 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
         <h3>Recent dataset releases</h3>
         <div class="sub mono">Archive v3.2</div>
         <table class="table">
+          <thead><tr><th>ID</th><th>Description</th><th class="hide-sm">Size</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">S-14</td><td>Confined well, equal mass</td><td class="hide-sm mono">48 GB</td><td><span class="pill">Public</span></td></tr>
+            <tr><td class="mono">S-13</td><td>Mixed-mass cascade</td><td class="hide-sm mono">31 GB</td><td><span class="pill">Public</span></td></tr>
+            <tr><td class="mono">M-07</td><td>Soft-matter clusters</td><td class="hide-sm mono">12 GB</td><td><span class="pill w">Review</span></td></tr>
+            <tr><td class="mono">C-02</td><td>Cloud collapse, AMR</td><td class="hide-sm mono">96 GB</td><td><span class="pill">Public</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="kicker">Team</div><h2>The people behind the models.</h2></div>
+      <p>A small, interdisciplinary group of physicists, engineers and designers.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card member reveal"><div class="avatar" style="background:linear-gradient(135deg,#7cf3d0,#56d6ff)">AR</div><h3>Alex Researcher</h3><div class="role">Principal Investigator</div><p>Theory of hierarchical merging and collapse.</p></div>
+      <div class="card member reveal"><div class="avatar" style="background:linear-gradient(135deg,#8aa8ff,#c79bff)">BS</div><h3>Blake Scientist</h3><div class="role">Senior Scientist</div><p>Coalescence experiments and validation.</p></div>
+      <div class="card member reveal"><div class="avatar" style="background:linear-gradient(135deg,#ffb86b,#ff7e9d)">CA</div><h3>Casey Analyst</h3><div class="role">Data Lead</div><p>Statistics of size distributions.</p></div>
+      <div class="card member reveal"><div class="avatar" style="background:linear-gradient(135deg,#9df07a,#7cf3d0)">FE</div><h3>Frankie Engineer</h3><div class="role">Simulation Engineer</div><p>Real-time engines and visualisation.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap grid g2 about">
+    <div class="reveal">
+      <div class="kicker">About</div>
+      <h2>An open lab for the physics of growth.</h2>
+      <p>Singularity Labs is a fictional, independent research collective. We build simulations that make aggregation intuitive, from rigorous large-scale runs to small interactive models you can play with in a browser.</p>
+      <ul class="values">
+        <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="#7cf3d0" stroke-width="1.6"/><path d="M6 10l3 3 5-6" stroke="#7cf3d0" stroke-width="1.8" fill="none"/></svg><span><b>Open by default.</b> Code, data and preprints are public.</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="#7cf3d0" stroke-width="1.6"/><path d="M6 10l3 3 5-6" stroke="#7cf3d0" stroke-width="1.8" fill="none"/></svg><span><b>Interactive first.</b> If you can't touch it, you can't feel it.</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="#7cf3d0" stroke-width="1.6"/><path d="M6 10l3 3 5-6" stroke="#7cf3d0" stroke-width="1.8" fill="none"/></svg><span><b>Scale-free thinking.</b> Same rules, from droplets to stars.</span></li>
+      </ul>
+    </div>
+    <div class="cta reveal">
+      <div class="kicker">Interactive model</div>
+      <h2>Drop it. Merge it. Watch it grow.</h2>
+      <p>Our browser-based aggregation simulator lets you experiment with gravity and coalescence in real time. No install required.</p>
+      <a class="btn btn-primary" href="play/?v=33" id="try-cta" data-try>Try it
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr">2026</span> Singularity Labs · A fictional research collective.</div>
+    <nav><a href="#research">Research</a><a href="#publications">Publications</a><a href="#data">Data</a><a href="#team">Team</a><a href="#about">About</a><a href="play/?v=33">Simulator</a></nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // mobile menu
+  var btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+  btn.addEventListener('click', function(){ var o = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+  menu.addEventListener('click', function(e){ if(e.target.tagName==='A'){ menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); } });
+
+  // bar chart
+  var bars = document.getElementById('bars'), vals=[180,150,122,98,80,62,48,36,26,18,11], ns='http://www.w3.org/2000/svg';
+  var w = 570/vals.length;
+  vals.forEach(function(v,i){
+    var r = document.createElementNS(ns,'rect');
+    r.setAttribute('x', 20 + i*w + 6); r.setAttribute('y', 210 - v);
+    r.setAttribute('width', w - 12); r.setAttribute('height', v); r.setAttribute('rx', 4);
+    r.setAttribute('fill', i < 3 ? '#7cf3d0' : (i < 7 ? '#8aa8ff' : '#3b4f86'));
+    r.setAttribute('class','bar'); r.style.transitionDelay = (i*60)+'ms';
+    bars.appendChild(r);
+  });
+
+  // reveal on scroll
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); }, {threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+
+  // counters
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var target = parseFloat(el.dataset.count), suf = el.dataset.suffix || '', dec = (el.dataset.count.split('.')[1]||'').length, t0 = null;
+    function step(t){ if(!t0) t0=t; var p=Math.min(1,(t-t0)/1600), e=1-Math.pow(1-p,3); el.textContent=(target*e).toFixed(dec)+suf; if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+
+  // hero particle field: orbiting bodies that slowly merge, plus starfield
+  var cv = document.getElementById('field'), ctx = cv.getContext('2d');
+  var W, H, dpr, stars = [], parts = [], pulses = [], cx, cy;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cols = ['#7cf3d0','#8aa8ff','#c79bff','#ffb86b','#56d6ff'];
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    cx = W > 760 ? W*0.72 : W*0.5; cy = W > 760 ? H*0.5 : H*0.3;
+    stars = []; var n = Math.round(W*H/5000);
+    for (var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,a:Math.random(),s:Math.random()*.02+.004});
+    parts = []; for (var j=0;j<(W>760?70:40);j++) spawn();
+  }
+  function spawn(){
+    var R = Math.min(W,H)*(0.12+Math.random()*0.45);
+    parts.push({a:Math.random()*Math.PI*2, R:R, m:1+Math.random()*2, w:(0.0016+Math.random()*0.003)*(Math.random()<.85?1:-1), tilt:.45+Math.random()*.25, c:cols[(Math.random()*cols.length)|0], decay:0.00006+Math.random()*0.00012});
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for (var i=0;i<stars.length;i++){ var s=stars[i]; s.a+=s.s; ctx.globalAlpha=.25+.55*Math.abs(Math.sin(s.a)); ctx.fillStyle='#cfd8ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fill(); }
+    ctx.globalAlpha=1;
+    // core glow
+    var g = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*0.28);
+    g.addColorStop(0,'rgba(124,243,208,.35)'); g.addColorStop(.25,'rgba(138,168,255,.12)'); g.addColorStop(1,'rgba(7,11,23,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)*0.28,0,6.283); ctx.fill();
+    // orbit rings
+    ctx.strokeStyle='rgba(138,168,255,.08)'; ctx.lineWidth=1;
+    for (var k=1;k<=4;k++){ ctx.beginPath(); ctx.ellipse(cx,cy,Math.min(W,H)*0.14*k,Math.min(W,H)*0.14*k*.55,-0.35,0,6.283); ctx.stroke(); }
+    // particles
+    var cosT = Math.cos(-0.35), sinT = Math.sin(-0.35);
+    for (var p=parts.length-1;p>=0;p--){
+      var o = parts[p];
+      o.a += o.w * (Math.min(W,H)*0.3/o.R);
+      o.R -= o.R*o.decay;
+      var ex = Math.cos(o.a)*o.R, ey = Math.sin(o.a)*o.R*o.tilt;
+      var x = cx + ex*cosT - ey*sinT, y = cy + ex*sinT + ey*cosT;
+      // merge with neighbour + subtle ambient gravitational-merger pulse ring (zero mouse-parallax)
+      for (var q=p-1;q>=0;q--){ var b=parts[q]; if (b.merged) continue; if (Math.abs(b.R-o.R)<3.2 && Math.abs(((b.a-o.a+Math.PI*3)%(Math.PI*2))-Math.PI)<0.028){ b.m+=o.m*0.6; o.merged=true; if (pulses.length < 10) pulses.push({x:x,y:y,r:2.5,maxR:20+Math.random()*16,a:0.55,c:Math.random()<0.55?'#7cf3d0':'#c79bff'}); break; } }
+      var rad = 1.2 + Math.sqrt(o.m)*1.3;
+      ctx.globalAlpha=.9; ctx.fillStyle=o.c; ctx.shadowColor=o.c; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.arc(x,y,rad,0,6.283); ctx.fill();
+      ctx.shadowBlur=0;
+      if (o.merged || o.R < Math.min(W,H)*0.03){ parts.splice(p,1); spawn(); }
+    }
+    // subtle gravitational-merger pulse rings
+    for (var u=pulses.length-1;u>=0;u--){
+      var pu = pulses[u]; pu.r += 0.55; pu.a *= 0.955;
+      ctx.globalAlpha = pu.a; ctx.strokeStyle = pu.c; ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, 6.283); ctx.stroke();
+      if (pu.a < 0.02 || pu.r > pu.maxR) pulses.splice(u, 1);
+    }
+    ctx.globalAlpha=1;
+    if (!reduce) raf = requestAnimationFrame(frame);
+  }
+  var raf;
+  resize(); frame();
+  var to; window.addEventListener('resize', function(){ clearTimeout(to); to=setTimeout(function(){ resize(); if(reduce) frame(); },150); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) cancelAnimationFrame(raf); else if(!reduce){ cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);} });
+})();
+</script>
+</body>
+</html>
