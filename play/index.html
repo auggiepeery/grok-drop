@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v46</title>
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<title>Grok Drop · v47</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -72,6 +73,22 @@
   #toast .toast-wish-sub{display:block;font-size:0.62em;letter-spacing:2px;font-weight:800;white-space:nowrap;color:#ffe484;margin-top:3px;text-shadow:0 1px 8px rgba(0,0,0,.92),0 0 12px rgba(255,210,63,.55)}
   #toast.show{animation:toast 1.8s ease-out forwards}
   @keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+  /* v47: non-blocking frosted pill for first-time atmosphere unlocks */
+  #atmoToast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;
+    display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;max-width:86%;white-space:nowrap;
+    background:linear-gradient(160deg,rgba(12,18,36,.84),rgba(7,10,22,.8));border:1px solid rgba(165,235,225,.42);
+    box-shadow:0 8px 26px rgba(0,0,0,.48),0 0 18px rgba(126,240,223,.22),inset 0 1px 0 rgba(255,255,255,.16);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    font-size:clamp(10.5px,1.5vw,12.5px);font-weight:800;letter-spacing:1.1px;color:rgba(226,238,255,.86)}
+  #atmoToast.below{top:45%}
+  #atmoToast .atmo-accent{color:#7ef0df;font-weight:900;letter-spacing:1.3px}
+  #atmoToast .atmo-sub{color:rgba(216,230,255,.72);font-weight:700;letter-spacing:.6px}
+  #atmoToast[data-atmo="eclipse"]{border-color:rgba(232,199,154,.46);box-shadow:0 8px 26px rgba(0,0,0,.48),0 0 18px rgba(232,199,154,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+  #atmoToast[data-atmo="eclipse"] .atmo-accent{color:#f0d2a8}
+  #atmoToast[data-atmo="horizon"]{border-color:rgba(255,210,122,.5);box-shadow:0 8px 26px rgba(0,0,0,.48),0 0 20px rgba(255,204,102,.26),inset 0 1px 0 rgba(255,255,255,.16)}
+  #atmoToast[data-atmo="horizon"] .atmo-accent{color:#ffd685}
+  #atmoToast.show{animation:atmoToastAnim 2.4s cubic-bezier(.2,.9,.3,1) forwards}
+  @keyframes atmoToastAnim{0%{opacity:0;transform:translate(-50%,-36%) scale(.88)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-66%) scale(.96)}}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:5;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
     padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .overlay.hidden{display:none}
@@ -182,6 +199,8 @@
   .card .atmoSw.locked .atmoNm{color:rgba(232,238,255,.6)}
   .card .atmoSw.locked .atmoNm::after{content:' 🔒';font-size:8px}
   .card .atmoSw.preview{border-style:dashed}
+  .card .atmoSw.nudge{animation:atmoNudge 200ms ease-out}
+  @keyframes atmoNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}68%{transform:translateX(3.5px)}}
   .pauseCard{width:min(380px,92vw)}
   .pauseStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
   .pauseStats .overPill{padding:8px 6px}
@@ -302,7 +321,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v46</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v47</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -317,6 +336,7 @@
     <div id="stage">
       <canvas id="game"></canvas>
       <div id="toast"></div>
+      <div id="atmoToast" aria-live="polite"></div>
     </div>
   </div>
   <div id="editorBar" class="panel">
@@ -648,7 +668,7 @@ const overEl = $('over'), pausedEl = $('paused'), muteBtn = $('muteBtn'), pauseB
 // ================================================================ state
 let bots = [], particles = [], floats = [], snapMerges = [];
 let hitStop = 0, rimPulse = { t: 0, max: 0.55, color: '#ffd23f', strength: 0 };
-let aweWave = null, chainRim = null;   // v45
+let aweWave = null, chainRim = null, reliefRim = null;   // v45, v47
 let shakeRim = { t: 0, max: 0.48, dir: 1 };
 let cosmicBloom = { t: 0, max: 0.18, color: '#ffd23f', strength: 0 };
 let matchTarget = null, matchBot = null;   // v45: matchBot = same-tier bot directly below the aim
@@ -675,7 +695,7 @@ let aimX = WW / 2, aiming = false, dropCD = 0, readyAnim = 1, dropQ = false;
 const DROP_CD = 0.3;
 let nudge = { x: 0, y: 0, t: 0 }, overT = -1, overBot = null, dangerBot = null, runMerges = 0, runBestChain = 1, runWishes = 0, overInfo = null, overAnimRaf = 0;
 const OVER_FREEZE = 1.0, COMBO_WIN = 1.1;   // combo chain window (was 0.6 s)
-let state = 'playing', dangerT = 0, combo = 0, comboT = 9, comboChain = 0, dropSeq = 0, runBest = 0;
+let state = 'playing', dangerT = 0, dangerPeakElapsed = 0, combo = 0, comboT = 9, comboChain = 0, dropSeq = 0, runBest = 0;
 let shake = 0, flash = 0, time = 0;
 let tainted = false, edTool = 'place', edTier = 0, modalOpen = false, hoverW = null;
 let muted = false; try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
@@ -739,10 +759,21 @@ function ensureAudio() {
       noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.5, actx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (actx.state === 'suspended') actx.resume();
+    resumeAudioSafe();
     startPad();
   } catch (e) { actx = null; }
 }
+function resumeAudioSafe() {   // v47: iOS Safari / background tab safe audio resume
+  try {
+    if (actx && actx.state === 'suspended' && typeof actx.resume === 'function') {
+      const p = actx.resume();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  } catch (e) {}
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+  document.addEventListener(ev, () => { if (actx && actx.state === 'suspended') resumeAudioSafe(); }, { capture: true, passive: true });
+});
 function tone(f0, f1, dur, type = 'sine', vol = 0.3, delay = 0) {
   if (!actx || muted) return;
   const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
@@ -793,6 +824,9 @@ const sfx = {
   clap() { noise(0.05, 3500, 0.25, 'bandpass'); tone(1300, 1700, 0.08, 'sine', 0.06, 0.03); },
   aww() { tone(660, 880, 0.18, 'sine', 0.06); tone(880, 990, 0.2, 'sine', 0.05, 0.12); },
   unlock() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.12, i * 0.06)); noise(0.3, 7000, 0.04, 'highpass', null, 0.2); },
+  atmoUnlock() { [523.25, 659.25, 987.77].forEach((f, i) => tone(f, f * 1.005, 0.28, i === 2 ? 'sine' : 'triangle', 0.062 - i * 0.008, i * 0.065)); },   // v47: soft atmosphere unlock chime
+  lockedTick() { tone(240, 175, 0.055, 'triangle', 0.055); },   // v47: gentle muted-safe locked swatch tick
+  relief() { tone(587.33, 659.25, 0.28, 'sine', 0.055, 0); tone(880, 987.77, 0.34, 'triangle', 0.042, 0.06); tone(1318.5, 1318.5, 0.36, 'sine', 0.026, 0.12); },   // v47: airy clutch relief chime
   suck(t) { const now = performance.now(); if (now - lastPop < 30) return; lastPop = now; const f = 300 + t * 90; tone(f, f * 2.6, 0.12, 'sine', 0.1); },
   land(v, tier = 0) {
     const now = performance.now(); if (now - lastLand < 55) return; lastLand = now;
@@ -1017,6 +1051,7 @@ function addScore(n) {
       else { [659.25, 880, 1174.66].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.085, i * 0.055)); tone(1760, 1975.53, 0.14, 'sine', 0.045, 0.16); }
     }
   }
+  checkAtmoUnlocks();
 }
 
 // ================================================================ physics (rigid bodies, real shapes)
@@ -1497,7 +1532,7 @@ function step(dt) {
   }
   let over = false;
   dangerBot = null;
-  for (const b of bots) { updateWorld(b); if (mode === 'classic' && b.age > 1.2 && b.y0 < DANGER && Math.abs(b.vy) < 220) { over = true; if (!dangerBot || b.y0 < dangerBot.y0) dangerBot = b; } }
+  for (const b of bots) { updateWorld(b); if ((mode === 'classic' || mode === 'daily') && b.age > 1.2 && b.y0 < DANGER && Math.abs(b.vy) < 220) { over = true; if (!dangerBot || b.y0 < dangerBot.y0) dangerBot = b; } }
   if (mode === 'flip') over = turnT < 0 && flipHold <= 0 && fillFrac() > FILL_MAX;   // sealed jar: too full (paused while gravity swings + settles)
   if (mode === 'zen' && state === 'playing' && !finale) zenStep(dt);
   if (shakeCalm > 0) over = false;   // shaking (and settling 1.5 s after) never counts as danger: countdown paused
@@ -1505,10 +1540,16 @@ function step(dt) {
   dangerOver = over && dangerLive && !finale && mode !== 'zen';
   if (dangerLive && !finale && mode !== 'zen') {
     if (shakeCalm > 0) {}
-    else if (over) { const prev = dangerT; dangerT += dt; const bpm = k => Math.floor(k * (1.6 + k * 0.9)); if (bpm(prev) !== bpm(dangerT)) { sfx.heart(dangerT / DANGER_T); haptic('heart'); } }   // heartbeat speeds up as the countdown runs out
-    else dangerT = Math.max(0, dangerT - dt * 2);
+    else if (over) { const prev = dangerT; dangerT += dt; if (dangerT > dangerPeakElapsed) dangerPeakElapsed = dangerT; const bpm = k => Math.floor(k * (1.6 + k * 0.9)); if (bpm(prev) !== bpm(dangerT)) { sfx.heart(dangerT / DANGER_T); haptic('heart'); } }   // heartbeat speeds up as the countdown runs out
+    else {
+      dangerT = Math.max(0, dangerT - dt * 2);
+      if (dangerT <= 0.001 && dangerPeakElapsed > 0) {
+        if (dangerPeakElapsed >= 0.45 && state === 'playing') { reliefRim = { t: 0, max: 0.55 }; playReliefChime(); }   // v47: clutch danger clear!
+        dangerPeakElapsed = 0;
+      }
+    }
     if (dangerT > DANGER_T) gameOver();
-  } else dangerT = 0;
+  } else { dangerT = 0; dangerPeakElapsed = 0; }
 }
 function land(b) { b.landed = true; const v = Math.hypot(b.vx, b.vy); if (v > 180) { const k = Math.min(1, (v - 180) / 520); if (v > 240) sfx.land(v, b.t); b.pop = Math.max(b.pop, 0.24 + k * 0.34); if (v > 250 && !b.expr) react(b, 'squint', 0.35); if (v > 380) burst(b.x, b.y + b.r * 0.7, TIERS[b.t].hi, 4, 95, 1.8); } }
 function react(b, e, d) { b.expr = e; b.exprT = d; }
@@ -1616,6 +1657,46 @@ function drawAweWave(c) {
   }
   c.restore();
 }
+function playReliefChime() { try { sfx.relief(); } catch (e) {} }   // v47: soft airy muted-safe clutch relief chime
+function drawDangerTopRim(c) {   // v47: restrained amber-crimson top-rim pulse along upper jar mouth while danger countdown is active
+  if (!dangerOver || dangerT <= 0.02 || mode === 'zen' || state === 'over') return;
+  const d = Math.min(1, dangerT / DANGER_T), pulse = 0.55 + 0.45 * Math.sin(time * (8 + d * 10));
+  const a = (0.3 + 0.55 * d) * pulse;
+  const L = JL - 3, R = JR + 3;
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  const g = c.createLinearGradient(L, 0, R, 0);
+  g.addColorStop(0, rgba('#ff9f38', a * 0.95));
+  g.addColorStop(0.5, rgba('#ff3552', a));
+  g.addColorStop(1, rgba('#ff9f38', a * 0.95));
+  c.strokeStyle = g; c.shadowColor = '#ff3d54'; c.shadowBlur = 14 * (0.4 + 0.6 * d);
+  c.lineWidth = 2.2 + 1.8 * d;
+  if (mode === 'flip') {
+    const top = ceilY - 3;
+    c.beginPath(); c.moveTo(L, top + 42); c.lineTo(L, top + 14); c.quadraticCurveTo(L, top, L + 14, top); c.lineTo(R - 14, top); c.quadraticCurveTo(R, top, R, top + 14); c.lineTo(R, top + 42); c.stroke();
+  } else {
+    const y1 = JT + 38;
+    const vg = c.createLinearGradient(0, JT - 8, 0, y1);
+    vg.addColorStop(0, rgba('#ff3d54', a)); vg.addColorStop(0.45, rgba('#ff9f38', a * 0.85)); vg.addColorStop(1, 'rgba(255,61,84,0)');
+    c.strokeStyle = vg;
+    c.beginPath(); c.moveTo(L - 6, JT); c.lineTo(L, JT); c.lineTo(L, y1); c.stroke();
+    c.beginPath(); c.moveTo(R + 6, JT); c.lineTo(R, JT); c.lineTo(R, y1); c.stroke();
+    const mg = c.createLinearGradient(L, JT, R, JT);
+    mg.addColorStop(0, rgba('#ff9f38', a * 0.72)); mg.addColorStop(0.5, rgba('#ff3552', a * 0.42)); mg.addColorStop(1, rgba('#ff9f38', a * 0.72));
+    c.strokeStyle = mg; c.lineWidth = 1.6 + 1.2 * d;
+    c.beginPath(); c.moveTo(L, JT); c.lineTo(R, JT); c.stroke();
+  }
+  c.restore();
+}
+function drawReliefRim(c) {   // v47: 0.55s cool-emerald rim breath when a clutch merge clears danger
+  if (!reliefRim) return;
+  const k = Math.min(1, reliefRim.t / reliefRim.max), env = Math.sin(k * Math.PI);
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  jarPath(c, 3);
+  c.strokeStyle = rgba('#46e6b8', 0.68 * env); c.shadowColor = '#3be0b0'; c.shadowBlur = 18 * env; c.lineWidth = 2.4 + 2.4 * env; c.stroke();
+  jarPath(c, 1.5);
+  c.shadowBlur = 6 * env; c.strokeStyle = rgba('#c8fff2', 0.36 * env); c.lineWidth = 1.1; c.stroke();
+  c.restore();
+}
 function drawChainRim(c) {   // v45: tight hue-matched harmonic glow + starlight shimmer along the outer glass rim
   if (!chainRim) return;
   const C = chainRim, k = C.t / C.max, env = Math.sin(Math.min(1, k) * Math.PI);
@@ -1653,7 +1734,7 @@ function doMerge(a, b) {
   nb.spawnFx = SPAWN_FX; nb.spr = SPREAD_T;
   nb.happy = 0.6; react(nb, 'happy', 0.9); nb.mcd = 0.06; nb.landed = true; nb.age = Math.max(a.age, b.age); updateWorld(nb);
   const firstEver = !tainted && state === 'playing' && stats.made[nt] + stats.dropped[nt] === 0;
-  placeSpawn(nb, a, b); bots.push(nb); stat('made', nt); if (state === 'playing') runMerges++;
+  placeSpawn(nb, a, b); bots.push(nb); stat('made', nt); if (state === 'playing') runMerges++; checkAtmoUnlocks();
   for (const o of bots) if (o !== nb && !(o.x0 > nb.x1 + 4 || nb.x0 > o.x1 + 4 || o.y0 > nb.y1 + 4 || nb.y0 > o.y1 + 4)) wake(o);
   if (firstEver) { $('colBtn').classList.add('new'); setTimeout(() => toastQueued('ADDED TO COLLECTION: ' + T.name.toUpperCase()), 30); }   // queued: shows after the NEW BOT toast
   const pts = Math.round(POINTS[nt] * PTS_K * mult); addScore(pts);
@@ -1744,7 +1825,7 @@ function dropRoom(silent) {   // sealed jar with sideways / upward gravity: the 
 let finale = null, singularityPrestige = false;
 const FIN_IMP = 0.45, FIN_BOOM = 0.75, FIN_T = 2.2;
 function startFinale(a, b, x, y, mult) {
-  if (!tainted && state === 'playing') { stats.singularities++; saveStats(); }
+  if (!tainted && state === 'playing') { stats.singularities++; saveStats(); checkAtmoUnlocks(); }
   const pts = Math.round(1500 * mult); addScore(pts);   // v20: was 5000
   const cx = Math.max(JL + 120, Math.min(JR - 120, x)), cy = Math.max(JT + 150, Math.min(JB - 140, y));
   const sw = [];
@@ -1758,7 +1839,7 @@ function startFinale(a, b, x, y, mult) {
   finale = { base: pts, labels: [], slot: 0, slotT: new Array(RING_N).fill(-9), shown: 0, t: 0, x: cx, y: cy, gx: [a.x, b.x], gy: [a.y, b.y], ga: [a.a, b.a], sw, rays, bonus: 0, imploded: false, boomed: false };
   singularityPrestige = true;
   hitStop = 0.04;   // Beat 1 crisp impact hit-stop
-  aiming = false; dangerT = 0; shake = 8; sfx.singularity(); haptic('singularity');
+  aiming = false; dangerT = 0; dangerPeakElapsed = 0; reliefRim = null; shake = 8; sfx.singularity(); haptic('singularity');
 }
 function updateFinale(dt) {
   const F = finale; F.t += dt;
@@ -2225,6 +2306,7 @@ function drawTierRow(cv, top) {
   for (let i = 0; i < n; i++) { const r = Math.min(cw, H) * (0.26 + 0.2 * i / (n - 1)); oc.save(); oc.globalAlpha = i <= top ? 1 : 0.22; if (i > top) oc.filter = 'grayscale(1)'; drawBot(oc, i, cw * (i + 0.5), H / 2, r, { a: 0, happy: i <= top ? 1 : 0 }); oc.restore(); }
 }
 function gameOver() {
+  dangerPeakElapsed = 0; reliefRim = null;
   if (state === 'over') return;   // never double-schedule
   state = 'over'; sfx.over(); haptic('over'); shake = 10; aiming = false; dropQ = false;
   overT = 0; overBot = dangerBot || bots.reduce((m, b) => !m || b.y0 < m.y0 ? b : m, null);   // jar freezes; the culprit is highlighted first
@@ -2291,7 +2373,7 @@ function gameOver() {
 function restart() {
   wishStreak = 0;
   pendingRet = null; slapCD.clear(); slapLog = []; runId++; shakeCharges = 1; shakeT = shakeCalm = shakeCD = 0;
-  bots = []; particles = []; floats = []; snapMerges = []; WISH_BURSTS.length = 0; newBestSparkCount = 0; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; aweWave = null; chainRim = null; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; nextMilestoneIdx = 0; lastMilestone = 0; scoreEl.classList.remove('milestone-shimmer'); aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
+  bots = []; particles = []; floats = []; snapMerges = []; WISH_BURSTS.length = 0; newBestSparkCount = 0; hitStop = 0; rimPulse.t = 0; shakeRim.t = 0; aweWave = null; chainRim = null; reliefRim = null; dangerPeakElapsed = 0; cosmicBloom.t = 0; matchTarget = null; shownScore = 0; newBestFlashed = false; nextMilestoneIdx = 0; lastMilestone = 0; scoreEl.classList.remove('milestone-shimmer'); aimCancel = false; finale = null; finEnd = null; singularityPrestige = false; interT = 3; inter = null;
   const totDropped = stats.dropped.reduce((a, b) => a + b, 0); if (totDropped > 0 && !hintSeen) { hintSeen = true; store(HINT_KEY, '1'); } hintAlpha = hintSeen ? 0 : 1;
   if (overAnimRaf) { cancelAnimationFrame(overAnimRaf); overAnimRaf = 0; }
   if (mode === 'daily') resetDailyRng();
@@ -2944,7 +3026,35 @@ function drawMouth(c, T, ex, ey, ez, o) {
 
 
 // ================================================================ v46: unlockable Cosmic Jar Atmospheres
-const ATMO_KEY = 'grok_drop_atmosphere';
+const ATMO_KEY = 'grok_drop_atmosphere', ATMO_TOAST_KEY = 'grok_drop_atmo_toasted';
+let atmoToasted = {};
+try { const raw = localStorage.getItem(ATMO_TOAST_KEY); if (raw) atmoToasted = JSON.parse(raw) || {}; } catch (e) { atmoToasted = {}; }
+function saveAtmoToasted() { try { localStorage.setItem(ATMO_TOAST_KEY, JSON.stringify(atmoToasted)); } catch (e) {} }
+let atmoToastTimer = 0; const atmoToastQ = [];
+function showAtmoToast(id) {
+  const A = ATMOS.find(x => x.id === id); if (!A) return;
+  const el = $('atmoToast'); if (!el) return;
+  if (el.classList.contains('show')) { atmoToastQ.push(id); return; }
+  el.dataset.atmo = A.id;
+  el.classList.toggle('below', performance.now() < toastUntil || toastEl.classList.contains('show'));
+  el.innerHTML = '<span>✨</span><span class="atmo-accent">' + A.name.toUpperCase() + ' UNLOCKED</span><span class="atmo-sub">· Pause to equip</span>';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  try { sfx.atmoUnlock(); } catch (e) {}
+  clearTimeout(atmoToastTimer);
+  atmoToastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    if (atmoToastQ.length) { const nxt = atmoToastQ.shift(); setTimeout(() => showAtmoToast(nxt), 160); }
+  }, 2450);
+}
+function checkAtmoUnlocks() {
+  if (state !== 'playing' || tainted || atmoPreview()) return;
+  for (const id of ['aurora', 'eclipse', 'horizon']) {
+    if (atmoUnlocked(id) && !atmoToasted[id]) {
+      atmoToasted[id] = 1; saveAtmoToasted();
+      showAtmoToast(id);
+    }
+  }
+}
 const ATMOS = [
   { id: 'cosmos',  name: 'Deep Cosmos',   hint: '',                dot: 'radial-gradient(circle at 35% 30%,#3a4d8f,#0a0f24 70%)' },
   { id: 'aurora',  name: 'Aurora',        hint: 'Score 1,000',     dot: 'linear-gradient(160deg,#5fc9b8,#3b4a9a 75%)' },
@@ -2990,7 +3100,7 @@ function renderAtmoPicker() {
     b.innerHTML = '<span class="atmoDot" style="background:' + A.dot + (A.ring ? ';box-shadow:inset 0 0 0 1.5px ' + A.ring + '66' : '') + '"></span><span class="atmoTxt"><span class="atmoNm">' + A.name + '</span>' + (hint ? '<span class="atmoHint">' + hint + '</span>' : '') + '</span>';
     b.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
-      if (locked) { b.animate && b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 220 }); return; }
+      if (locked) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); clearTimeout(b._nt); b._nt = setTimeout(() => b.classList.remove('nudge'), 220); try { ensureAudio(); sfx.lockedTick(); } catch (err) {} return; }
       if (setAtmosphere(A.id)) { try { sfx.click(); } catch (err) {} }
     });
     g.appendChild(b);
@@ -3631,7 +3741,7 @@ function drawJarFront(c) {
     c.lineWidth = 2.6 + 2.4 * ease; c.stroke();
     c.restore();
   }
-  drawJarExtraRim(c);   drawGFloorPulse(c); drawChainRim(c); drawAtmosphereRim(c);
+  drawJarExtraRim(c);   drawGFloorPulse(c); drawChainRim(c); drawDangerTopRim(c); drawReliefRim(c); drawAtmosphereRim(c);
   // luminous rim ticks at the jar top (hidden in Zen mode for zero danger-line clutter)
   if (mode !== 'zen') { c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2); }
 }
@@ -3909,7 +4019,7 @@ function render(dt) {
         }
         c.restore(); } }
   }
-  if (state !== 'editor' && mode === 'classic') drawDanger(c);
+  if (state !== 'editor' && (mode === 'classic' || mode === 'daily')) drawDanger(c);
   if (state === 'over') drawOverHighlight(c);
   // bots + reactive eye tracking & matching-tier excitement
   const fallingBot = bots.find(o => !o.dead && !o.landed && o.age < 1.4);
@@ -4236,7 +4346,7 @@ function modeStep(dt) {
 function startFlip(d) {
   ga0 = Math.atan2(gy, gx); let da = Math.atan2(GDIRS[d][1], GDIRS[d][0]) - ga0;
   while (da > Math.PI + 1e-6) da -= TAU; while (da <= -Math.PI + 1e-6) da += TAU;
-  ga1 = ga0 + da; gTo = d; turnT = 0; flipT = FLIP_EVERY; nextDir = -1; flipHold = FLIP_HOLD + FLIP_TURN; flips++; dangerT = 0;
+  ga1 = ga0 + da; gTo = d; turnT = 0; flipT = FLIP_EVERY; nextDir = -1; flipHold = FLIP_HOLD + FLIP_TURN; flips++; dangerT = 0; dangerPeakElapsed = 0;
   wakeAll(); for (const b of bots) { react(b, 'shock', 1.1 + Math.random() * 0.4); b.pop = Math.max(b.pop, 0.5); b.st = 0; b.ct = 0; b.ax = b.x; b.ay = b.y; }   // fresh sleep timers: nobody dozes through a flip
   tiltKick = (da > 0 ? 1 : -1) * 4; shake = Math.max(shake, 5); rimPulse = { t: 0.72, max: 0.72, color: '#4ce8d8', strength: 1.15 }; sfx.whoosh(); tone(392, d === 2 ? 587 : 494, 0.28, 'sine', 0.06, 0.04); tone(587, d === 2 ? 880 : 740, 0.32, 'triangle', 0.045, 0.09); haptic('flip');
 }
@@ -4334,12 +4444,12 @@ async function renderMusicOffline(sec = 60, zen = false) {   // for previews: sa
   const comp = oc.createDynamicsCompressor(); lvl.connect(comp); comp.connect(oc.destination); const M = makeMusic(oc, lvl, zen); M.tick(sec);
   const buf = await oc.startRendering(); return [buf.getChannelData(0), buf.getChannelData(1)];
 }
-document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) { stopPad(); actx.suspend && actx.suspend(); } else { actx.resume && actx.resume(); startPad(); } });   // no music (or CPU) while hidden
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) { stopPad(); try { actx.suspend && actx.suspend(); } catch (e) {} } else { resumeAudioSafe(); startPad(); } });   // no music (or CPU) while hidden
 function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').classList.toggle('off', !on); if (on) { ensureAudio(); startPad(); } else stopPad(); }
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v46' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v46' : MODES[mode].name.toUpperCase() + ' · v46';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v47' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v47' : MODES[mode].name.toUpperCase() + ' · v47';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -4888,12 +4998,13 @@ function update(dt) {
     if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 1.6);
     if (b.look && (b.look.t -= dt) <= 0) b.look = null;
     b.blush = Math.max(0, b.blush - dt * 0.8);
-    const nearLine = mode === 'classic' && b.landed && b.age > 0.9 && b.y0 < DANGER + 54 ? Math.min(1, (DANGER + 54 - b.y0) / 54) * 0.72 : 0;
+    const nearLine = (mode === 'classic' || mode === 'daily') && b.landed && b.age > 0.9 && b.y0 < DANGER + 54 ? Math.min(1, (DANGER + 54 - b.y0) / 54) * 0.72 : 0;
     const dNerv = dz > 0.05 ? dz * Math.max(0, 1 - (b.y - DANGER) / 360) : 0;
     b.nerv = Math.max(nearLine, dNerv);
   }
   if (rimPulse.t > 0) rimPulse.t = Math.max(0, rimPulse.t - dt);
   if (chainRim) { chainRim.t += dt; if (chainRim.t >= chainRim.max) chainRim = null; }
+  if (reliefRim) { reliefRim.t += dt; if (reliefRim.t >= reliefRim.max) reliefRim = null; }
   if (aweWave) { aweWave.t += dt; if (aweWave.t >= aweWave.max + 0.1) aweWave = null; }
   for (const o of bots) if (o.aweHop) { o.aweHop.t += dt; if (o.dead || o.aweHop.t > o.aweHop.delay + o.aweHop.dur) o.aweHop = null; }
   if (shakeRim.t > 0) shakeRim.t = Math.max(0, shakeRim.t - dt);
@@ -5005,7 +5116,8 @@ window.GrokDrop = {
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
   get escapes() { return escapes; }, get runId() { return runId; }, get dangerOver() { return dangerOver; }, hitMeteor, ringGeom, visWorld, layoutFits, get layoutPending() { return layoutPending(); },
-  atmosphere: { set: setAtmosphere, get active() { return activeAtmo(); }, get saved() { return atmosphere; }, unlocked: atmoUnlocked, render: renderAtmoPicker },   // v46 test hooks
+  atmosphere: { set: setAtmosphere, get active() { return activeAtmo(); }, get saved() { return atmosphere; }, unlocked: atmoUnlocked, render: renderAtmoPicker, get toasted() { return Object.assign({}, atmoToasted); }, checkUnlocks: checkAtmoUnlocks, showToast: showAtmoToast, resetToasted() { atmoToasted = {}; saveAtmoToasted(); } },   // v46, v47 test hooks
+  get dangerPeakElapsed() { return dangerPeakElapsed; }, get reliefRim() { return reliefRim; }, playReliefChime, resumeAudioSafe,
   stageRecap(o = {}) { if (state !== 'playing') restart(); if (o.score != null) addScore(o.score | 0); if (o.top != null) topReached = o.top | 0; if (o.merges != null) runMerges = o.merges | 0; if (o.chain != null) runBestChain = o.chain | 0; if (o.wishes != null) runWishes = o.wishes | 0; if (o.singularity) singularityPrestige = true; gameOver(); }, getDailyMedal, renderRecapCardCanvas, saveRecapCard,   // v44 test hooks
   restart, pause: setPaused, shareText, closeness, sfx, gameOver, get overT() { return overT; }, get overBot() { return overBot; }, get dangerBot() { return dangerBot; }, get runMerges() { return runMerges; }, TIERS, get world() { return { wide, WW, WH, JL, JR, JT, JB, DANGER, DROP_Y, layOff }; },
 };
