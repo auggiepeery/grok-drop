@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v43</title>
+<title>Grok Drop · v44</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -104,6 +104,15 @@
   .overActions .heroBtn{width:100%;margin:0;padding:13px 24px;font-size:16px}
   .overSubBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .overSubBtns button{width:100%;margin:0;padding:10px 14px;font-size:14px;letter-spacing:1.8px}
+  /* v44: Run Recap secondary row MODES | SHARE | CARD */
+  #over .overSubBtns{grid-template-columns:repeat(3,1fr);gap:7px}
+  #over .overSubBtns button{padding:10px 6px;font-size:13.5px;letter-spacing:1.4px;white-space:nowrap}
+  .card button.cardBtn{background:rgba(167,139,250,.16);color:#d9c8ff;border-color:rgba(196,170,255,.52);box-shadow:none}
+  .card button.cardBtn.saved{background:linear-gradient(135deg,#c4b5fd,#a78bfa);color:#160b2e;border-color:#c4b5fd;box-shadow:0 0 18px rgba(167,139,250,.5)}
+  .dailyMedal{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;border:1px solid rgba(255,209,92,.6);font-size:9.5px;font-weight:900;letter-spacing:.9px;line-height:1.35;vertical-align:1px;white-space:nowrap}
+  .modeOpt em .dailyMedal, .modeOpt span.dailyMedal{display:inline-flex;font-size:9.5px;margin:0 1px;letter-spacing:.9px;color:inherit}
+  .colRecPill .dailyMedal{font-size:9px;padding:0 6px;margin:0 1px}
+  .modeName .dailyMedal{font-size:10px;letter-spacing:1px;padding:1px 7px}
   .card button:active{transform:scale(.95)}
   .hint{font-size:12px;color:rgba(255,255,255,.45);margin-top:12px}
   #collection{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;font-family:inherit;touch-action:pan-y;
@@ -278,7 +287,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v43</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v44</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -340,7 +349,7 @@
       </div>
       <div class="row overNext" id="overNext"></div>
       <canvas id="overRow" width="560" height="64"></canvas>
-      <div class="overActions"><button id="restartBtn" class="heroBtn">PLAY AGAIN</button><div class="overSubBtns"><button id="overModes" class="ghost">MODES</button><button id="shareBtn" class="share">SHARE</button></div></div>
+      <div class="overActions"><button id="restartBtn" class="heroBtn">PLAY AGAIN</button><div class="overSubBtns"><button id="overModes" class="ghost">MODES</button><button id="shareBtn" class="share">SHARE</button><button id="cardBtn" class="cardBtn" aria-label="Save or share trophy card">CARD</button></div></div>
     </div>
   </div>
   <div id="codeModal" class="overlay hidden" role="dialog" aria-label="Secret sandbox code">
@@ -1874,6 +1883,215 @@ function drop() {
   dropCD = DROP_CD; readyAnim = 0; sfx.drop(); haptic('drop');
   return true;
 }
+
+// ======================= v44: Daily Medal Tiers =======================
+const DAILY_MEDALS = [
+  { id: 'singularity', min: 8000, label: 'SINGULARITY', emoji: '\u2726',  color: '#e0b3ff', border: 'rgba(224,179,255,.62)', bg: 'linear-gradient(135deg,rgba(224,179,255,.22),rgba(255,209,92,.18))' },
+  { id: 'gold',        min: 5000, label: 'GOLD',        emoji: '\ud83e\udd47', color: '#ffd15c', border: 'rgba(255,209,92,.62)',  bg: 'rgba(255,209,92,.15)' },
+  { id: 'silver',      min: 2500, label: 'SILVER',      emoji: '\ud83e\udd48', color: '#d8e4f5', border: 'rgba(216,228,245,.55)', bg: 'rgba(216,228,245,.12)' },
+  { id: 'bronze',      min: 1000, label: 'BRONZE',      emoji: '\ud83e\udd49', color: '#e59b5c', border: 'rgba(229,155,92,.58)',  bg: 'rgba(229,155,92,.14)' },
+];
+function getDailyMedal(score) {
+  const s = +score || 0;
+  for (const m of DAILY_MEDALS) if (s >= m.min) return { id: m.id, label: m.label, emoji: m.emoji, color: m.color, border: m.border, bg: m.bg };
+  return null;
+}
+function dailyMedalHTML(m) { return '<span class="dailyMedal medal-' + m.id + '" style="color:' + m.color + ';border-color:' + m.border + ';background:' + m.bg + '">' + m.emoji + ' ' + m.label + '</span>'; }
+function todayDailyBest() { let b = 0; try { b = +(localStorage.getItem(bestKey('daily')) || 0) || 0; } catch (e) {} return b; }
+
+const RECAP_QUOTES = [
+  '"o? Already over? One more drop!"',
+  '"BEST RUN EVER!! (Until the next one!)"',
+  '"Not my fault. The jar is clearly rigged."',
+  '"Gravity won. Mildly inconvenient. Retry."',
+  '"Splendid effort, old chap! Fancy another go?"',
+  '"Six sides, zero regrets :3 Run it back!"',
+  '"Wake me when we hit Bloom... *yawn*"',
+  '"Oh! You got me this far... thank you!"',
+  '"Stardust remembers every merge. Drift again."',
+  '"Softly now... one more lullaby for the Grok."',
+  '"Spacetime bent. Perfection achieved."',
+];
+const CARD_GLOW = ['#4cc9f0', '#a3e635', '#ff8c42', '#3d7bff', '#ff3ec9', '#8b5cf6', '#c9d7f0', '#2ee6b8', '#a78bfa', '#dbe7ff', '#ffe08a'];
+const CARD_FONT = 'ui-sans-serif,"SF Pro Display","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif';
+function cardInfo() {
+  const i = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus };
+  return Object.assign({ isBest: false, tainted: !!tainted, date: todayLabel() }, i);
+}
+function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function cardPill(c, text, cx, cy, o = {}) {   // centered pill; returns width
+  c.font = '900 ' + (o.size || 30) + 'px ' + CARD_FONT;
+  const ls = o.ls == null ? 3 : o.ls; c.letterSpacing = ls + 'px';
+  const tw = c.measureText(text).width, w = tw + (o.padX || 30) * 2, h = o.h || 62;
+  rrPath(c, cx - w / 2, cy - h / 2, w, h, h / 2);
+  c.fillStyle = o.bg || 'rgba(255,255,255,.07)'; c.fill();
+  c.lineWidth = o.lw || 2.5; c.strokeStyle = o.border || 'rgba(190,215,255,.3)';
+  if (o.glow) { c.save(); c.shadowColor = o.glow; c.shadowBlur = 26; c.stroke(); c.restore(); }
+  c.stroke();
+  c.fillStyle = o.color || '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, cx + ls / 2, cy + 1);
+  c.letterSpacing = '0px';
+  return w;
+}
+function wrapCardText(c, text, maxW, maxLines) {
+  const words = text.split(/\s+/), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || c.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; } }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] = lines.slice(maxLines - 1).join(' '); lines.length = 0; lines.push(...keep); }
+  return lines;
+}
+function renderRecapCardCanvas(info = cardInfo()) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const top = Math.max(0, Math.min(TOP, info.top | 0)), glow = CARD_GLOW[top] || '#a78bfa';
+  const medal = info.mode === 'daily' ? getDailyMedal(info.score) : null;
+  // ---- backdrop
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0f24'); g.addColorStop(0.55, '#070a18'); g.addColorStop(1, '#04050c');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(W / 2, 470, 40, W / 2, 470, 640); g.addColorStop(0, rgba(glow, 0.34)); g.addColorStop(0.45, rgba(glow, 0.12)); g.addColorStop(1, rgba(glow, 0));
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(120, 1240, 10, 120, 1240, 520); g.addColorStop(0, 'rgba(120,90,255,.14)'); g.addColorStop(1, 'rgba(120,90,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(980, 120, 10, 980, 120, 460); g.addColorStop(0, 'rgba(60,170,255,.10)'); g.addColorStop(1, 'rgba(60,170,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let seed = 20261224; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 190; i++) {
+    const x = rnd() * W, y = rnd() * H, s = 0.8 + rnd() * 2.1, a = 0.18 + rnd() * 0.62;
+    c.fillStyle = 'rgba(' + (rnd() < 0.18 ? '255,226,160' : '225,236,255') + ',' + a.toFixed(3) + ')';
+    c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+    if (s > 2.4) { c.strokeStyle = 'rgba(235,242,255,' + (a * 0.45).toFixed(3) + ')'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - s * 3.2, y); c.lineTo(x + s * 3.2, y); c.moveTo(x, y - s * 3.2); c.lineTo(x, y + s * 3.2); c.stroke(); }
+  }
+  // ---- glass frame
+  const fx = 40, fy = 40, fw = W - 80, fh = H - 80;
+  rrPath(c, fx, fy, fw, fh, 56); c.fillStyle = 'rgba(255,255,255,.028)'; c.fill();
+  c.save(); rrPath(c, fx, fy, fw, fh, 56); c.clip();
+  g = c.createLinearGradient(0, fy, 0, fy + 260); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(fx, fy, fw, 260);
+  c.restore();
+  rrPath(c, fx, fy, fw, fh, 56); c.lineWidth = 3; c.strokeStyle = 'rgba(200,220,255,.30)'; c.save(); c.shadowColor = rgba(glow, 0.55); c.shadowBlur = 30; c.stroke(); c.restore();
+  rrPath(c, fx + 10, fy + 10, fw - 20, fh - 20, 48); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,.07)'; c.stroke();
+
+  // ---- top bar: wordmark + mode pill (+ UNRANKED)
+  const wy = 128;
+  c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = '900 58px ' + CARD_FONT; c.letterSpacing = '6px';
+  const word = 'GROK DROP'; let wx = 96;
+  c.save(); c.shadowColor = 'rgba(255,255,255,.35)'; c.shadowBlur = 18;
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i];
+    if (i === 0) { c.save(); c.fillStyle = '#ffd86b'; c.shadowColor = 'rgba(255,205,80,.95)'; c.shadowBlur = 26; c.fillText(ch, wx, wy); c.restore(); }
+    else { c.fillStyle = '#f4f7ff'; c.fillText(ch, wx, wy); }
+    wx += c.measureText(ch).width;
+  }
+  c.restore(); c.letterSpacing = '0px';
+  // mode pill (right aligned)
+  const modeName = info.mode === 'daily' ? 'DAILY \u00b7 ' + (info.date || todayLabel()) : (MODES[info.mode] ? MODES[info.mode].name.toUpperCase() : 'CLASSIC');
+  const pillTxt = modeName + (medal ? ' \u00b7 ' + medal.emoji + ' ' + medal.label : '');
+  c.font = '900 28px ' + CARD_FONT; c.letterSpacing = '3px';
+  const pw = c.measureText(pillTxt).width + 60; c.letterSpacing = '0px';
+  const pcx = W - 96 - pw / 2;
+  if (info.mode === 'daily') cardPill(c, pillTxt, pcx, wy, { size: 28, bg: medal ? medal.bg : 'rgba(255,210,63,.14)', border: medal ? medal.border : 'rgba(255,210,63,.5)', color: medal ? medal.color : '#ffe484', glow: medal ? medal.color : null });
+  else if (info.mode === 'flip') cardPill(c, pillTxt, pcx, wy, { size: 28, bg: 'rgba(60,215,205,.13)', border: 'rgba(90,235,220,.5)', color: '#8ff2e6' });
+  else if (info.mode === 'zen') cardPill(c, pillTxt, pcx, wy, { size: 28, bg: 'rgba(235,175,110,.13)', border: 'rgba(248,186,118,.5)', color: '#ffd9ad' });
+  else cardPill(c, pillTxt, pcx, wy, { size: 28, bg: 'rgba(150,140,255,.13)', border: 'rgba(170,160,255,.48)', color: '#d6d0ff' });
+  if (info.tainted) cardPill(c, 'UNRANKED', pcx, wy + 62, { size: 22, h: 44, padX: 22, bg: 'rgba(255,120,120,.12)', border: 'rgba(255,140,140,.5)', color: '#ffb3b3' });
+  // divider
+  g = c.createLinearGradient(96, 0, W - 96, 0); g.addColorStop(0, 'rgba(200,220,255,0)'); g.addColorStop(0.5, 'rgba(200,220,255,.28)'); g.addColorStop(1, 'rgba(200,220,255,0)');
+  c.fillStyle = g; c.fillRect(96, 186, W - 192, 2);
+
+  // ---- hero: spotlight + peak bot
+  const hx = W / 2, hy = 452, hr = 168;
+  g = c.createRadialGradient(hx, hy - 40, 20, hx, hy, 330); g.addColorStop(0, 'rgba(255,255,255,.20)'); g.addColorStop(0.35, rgba(glow, 0.26)); g.addColorStop(1, rgba(glow, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 330, 0, TAU); c.fill();
+  c.save(); c.translate(hx, hy + hr * 0.98); c.scale(1, 0.2);
+  g = c.createRadialGradient(0, 0, 10, 0, 0, hr * 1.25); g.addColorStop(0, rgba(glow, 0.42)); g.addColorStop(1, rgba(glow, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, hr * 1.25, 0, TAU); c.fill(); c.restore();
+  c.save(); c.strokeStyle = rgba(glow, 0.28); c.lineWidth = 2.5; c.setLineDash([10, 14]); c.beginPath(); c.arc(hx, hy, hr * 1.5, 0, TAU); c.stroke(); c.restore();
+  drawBot(c, top, hx, hy, hr, { a: 0, happy: 1, lx: 0, ly: 0.08, glow: true, t: 0 });
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '900 40px ' + CARD_FONT; c.letterSpacing = '7px'; c.fillStyle = '#ffffff';
+  c.save(); c.shadowColor = rgba(glow, 0.8); c.shadowBlur = 22; c.fillText('PEAK BOT \u00b7 ' + TIERS[top].name.toUpperCase(), hx + 3.5, 712); c.restore();
+  c.letterSpacing = '0px';
+  c.font = 'italic 600 32px ' + CARD_FONT; c.fillStyle = 'rgba(222,236,255,.9)';
+  const qLines = wrapCardText(c, RECAP_QUOTES[top] || RECAP_QUOTES[0], 820, 2);
+  qLines.forEach((ln, i) => c.fillText(ln, hx, 770 + i * 44));
+
+  // ---- score
+  c.font = '800 26px ' + CARD_FONT; c.letterSpacing = '8px'; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillText('SCORE', hx + 4, 862); c.letterSpacing = '0px';
+  const scoreStr = String(info.score | 0);
+  c.font = '900 124px ' + CARD_FONT; c.fillStyle = '#ffffff';
+  c.save(); c.shadowColor = 'rgba(160,190,255,.55)'; c.shadowBlur = 34; c.fillText(scoreStr, hx, 936); c.restore();
+  if (info.isBest) {
+    const sw = c.measureText(scoreStr).width;
+    c.font = '900 24px ' + CARD_FONT; c.letterSpacing = '2px'; const bw = c.measureText('\u2605 NEW BEST').width + 40; c.letterSpacing = '0px';
+    const bx = Math.min(W - 90 - bw / 2, hx + sw / 2 + 26 + bw / 2);
+    cardPill(c, '\u2605 NEW BEST', bx, 936, { size: 24, ls: 2, h: 50, padX: 20, bg: 'rgba(255,210,63,.18)', border: 'rgba(255,210,63,.7)', color: '#ffd86b', glow: 'rgba(255,210,63,.6)' });
+  }
+
+  // ---- 4 stat pills (same as Run Recap: BEST, CHAIN, MERGES, WISHES)
+  const stats4 = [['BEST', String(info.best | 0)], ['CHAIN', '\u00d7' + Math.max(1, info.chain | 0)], ['MERGES', String(info.merges | 0)], ['WISHES', String(info.wishes | 0)]];
+  const sGap = 20, sW = (W - 192 - sGap * 3) / 4, sY = 1006, sH = 112;
+  stats4.forEach(([k, v], i) => {
+    const x = 96 + i * (sW + sGap), gold = i === 0 && info.isBest;
+    rrPath(c, x, sY, sW, sH, 26); c.fillStyle = gold ? 'rgba(255,210,63,.10)' : 'rgba(255,255,255,.055)'; c.fill();
+    c.lineWidth = 2; c.strokeStyle = gold ? 'rgba(255,210,63,.5)' : 'rgba(185,210,255,.18)'; c.stroke();
+    c.textAlign = 'center'; c.font = '800 22px ' + CARD_FONT; c.letterSpacing = '4px'; c.fillStyle = 'rgba(255,255,255,.52)'; c.fillText(k, x + sW / 2 + 2, sY + 34); c.letterSpacing = '0px';
+    c.font = '900 46px ' + CARD_FONT; c.fillStyle = gold ? '#ffd86b' : '#ffffff'; c.fillText(v, x + sW / 2, sY + 78);
+  });
+
+  // ---- prestige flair row (only when earned)
+  const flair = [];
+  if (info.singularity) flair.push('\u2605 SINGULARITY');
+  if (info.dapper) flair.push('\ud83c\udfa9 DAPPER');
+  if (info.builder) flair.push('\ud83c\udfd7\ufe0f BUILDER');
+  if (info.royal) flair.push('\ud83d\udc51 ROYAL');
+  if ((info.wishes | 0) > 0) flair.push('\u2604\ufe0f WISH \u00d7' + (info.wishes | 0));
+  const fY = 1162;
+  if (flair.length) {
+    c.font = '900 24px ' + CARD_FONT; c.letterSpacing = '2px';
+    const ws = flair.map(f => c.measureText(f).width + 44), tot = ws.reduce((a, b) => a + b, 0) + 14 * (flair.length - 1);
+    c.letterSpacing = '0px';
+    let x = hx - tot / 2;
+    flair.forEach((f, i) => { cardPill(c, f, x + ws[i] / 2, fY, { size: 24, ls: 2, h: 50, padX: 22, bg: 'rgba(255,214,120,.10)', border: 'rgba(255,214,120,.42)', color: '#ffe6a8' }); x += ws[i] + 14; });
+  }
+
+  // ---- 11-bot evolution strip
+  const eY = 1240, eL = 100, eR = W - 100, cw = (eR - eL) / TIERS.length;
+  rrPath(c, 80, eY - 52, W - 160, 104, 30); c.fillStyle = 'rgba(255,255,255,.035)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(190,215,255,.14)'; c.stroke();
+  for (let i = 0; i < TIERS.length; i++) {
+    const x = eL + cw * (i + 0.5), r = 17 + 15 * (i / (TIERS.length - 1));
+    if (i <= top) {
+      if (i === top) { c.save(); c.strokeStyle = rgba(glow, 0.95); c.lineWidth = 3.5; c.shadowColor = rgba(glow, 0.9); c.shadowBlur = 18; c.beginPath(); c.arc(x, eY, r + 11, 0, TAU); c.stroke(); c.restore(); }
+      drawBot(c, i, x, eY, r, { a: 0, happy: 1 });
+    } else {
+      c.save(); c.globalAlpha = 0.55; c.filter = 'grayscale(1) brightness(0.32)'; drawBot(c, i, x, eY, r, { a: 0, happy: 0, noDapper: true }); c.restore();
+      c.font = '900 22px ' + CARD_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(210,225,255,.55)'; c.fillText('?', x, eY + 1);
+    }
+  }
+
+  // ---- footer watermark
+  c.font = '700 22px ' + CARD_FONT; c.letterSpacing = '3px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(200,218,255,.42)';
+  c.fillText('auggiepeery.github.io/grok-drop', hx + 1.5, 1312); c.letterSpacing = '0px';
+  return cv;
+}
+let recapCardBlob = null, recapCardFor = null;
+function prepareRecapCard() {   // pre-render so iOS keeps the tap's user activation for navigator.share
+  recapCardBlob = null; recapCardFor = overInfo;
+  try { renderRecapCardCanvas().toBlob(b => { if (recapCardFor === overInfo) recapCardBlob = b; }, 'image/png'); } catch (e) {}
+}
+function recapCardName(i = cardInfo()) { return 'grok-drop-' + (i.mode || 'classic') + '-' + (i.score | 0) + '.png'; }
+function downloadBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+let cardResetT = 0;
+function flashCard(label) { const btn = $('cardBtn'); if (!btn) return; btn.textContent = label; btn.classList.add('saved'); clearTimeout(cardResetT); cardResetT = setTimeout(() => { btn.textContent = 'CARD'; btn.classList.remove('saved'); }, 1600); }
+function downloadRecapCard(blob) { downloadBlob(blob, recapCardName()); flashCard('SAVED!'); return 'downloaded'; }
+async function saveRecapCard() {
+  let blob = recapCardBlob;
+  if (!blob) { try { blob = await new Promise(res => renderRecapCardCanvas().toBlob(res, 'image/png')); } catch (e) { blob = null; } }
+  if (!blob) return 'failed';
+  const file = new File([blob], recapCardName(), { type: 'image/png' });
+  let canFiles = false; try { canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+  if (canFiles) {
+    try { await navigator.share({ files: [file], title: 'Grok Drop', text: shareText() }); flashCard('SHARED!'); return 'shared'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  }
+  try { return downloadRecapCard(blob); } catch (e) { return 'failed'; }
+}
+window.__renderRecapCardDataUrl = () => renderRecapCardCanvas().toDataURL('image/png');
 const SHARE_URL = 'https://auggiepeery.github.io/grok-drop/play/';
 const TIER_EMOJI = ['🔵', '🟢', '🔺', '🟦', '💗', '🟣', '☁️', '🌸', '🌌', '🌕', '⚫'];
 // "how close": the two biggest bots on the board; growing the 2nd up to the biggest and merging them reaches the next tier
@@ -1890,7 +2108,8 @@ const MODE_EMOJI = { classic: '🌌', daily: '📅', flip: '🌀', zen: '🌙' }
 function shareText(info = overInfo || { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus }) {
   const row = TIERS.map((T, i) => i <= info.top ? TIER_EMOJI[i] : '▫️').join('');
   const mEmoji = MODE_EMOJI[info.mode] || '🌌';
-  const mTag = info.mode === 'daily' ? 'Daily ' + todayLabel().replace(/([A-Z])([A-Z]+)/, (_, a, b) => a + b.toLowerCase()) : MODES[info.mode].name;
+  const mMedal = info.mode === 'daily' ? getDailyMedal(info.score) : null;
+  const mTag = info.mode === 'daily' ? 'Daily ' + todayLabel().replace(/([A-Z])([A-Z]+)/, (_, a, b) => a + b.toLowerCase()) + (mMedal ? ' · ' + mMedal.emoji + ' ' + mMedal.label : '') : MODES[info.mode].name;
   const ch = Math.max(1, info.chain || runBestChain || 1);
   const flair = [];
   if (info.singularity) flair.push('★ SINGULARITY');
@@ -1927,7 +2146,7 @@ function gameOver() {
   if (!tainted && score > best) { best = score; store(bestKey(), best); }
   if (mode === 'daily' && isBest && !newBestFlashed) sfx.dailyBest();
   const cl = closeness(bots);
-  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus, next: cl.next, need: cl.merges };
+  overInfo = { score, best, top: topReached, merges: runMerges, chain: runBestChain, mode, wishes: runWishes, singularity: singularityPrestige, dapper: dapperHarry, builder: builderBloom, royal: royalNimbus, next: cl.next, need: cl.merges, isBest, tainted: !!tainted, date: todayLabel() };
   const list = bots.slice().sort((a, b) => a.y - b.y), per = Math.min(40, 600 / Math.max(1, list.length));   // all pops within 0.6 s
   const F = OVER_FREEZE * 1000, rid = runId;
   list.forEach((b, i) => setTimeout(() => {
@@ -1958,6 +2177,10 @@ function gameOver() {
     $('finalScore').textContent = score; $('finalBest').textContent = best;
     $('overMode').textContent = (tainted ? 'EDITOR RUN · ' : '') + mLabel;
     $('overMode').classList.toggle('dailyPill', isDaily);
+    const omEl = $('overMode'), rMedal = isDaily ? getDailyMedal(score) : null;   // v44: Daily medal inside the golden pill
+    omEl.style.borderColor = omEl.style.boxShadow = omEl.style.background = '';
+    if (rMedal) { omEl.insertAdjacentHTML('beforeend', ' · ' + dailyMedalHTML(rMedal)); omEl.style.borderColor = rMedal.border; omEl.style.boxShadow = '0 0 16px ' + rMedal.border; }
+    prepareRecapCard();
     $('newBest').textContent = isBest ? '★ NEW BEST ★' : (tainted ? 'EDITOR RUN · BEST NOT SAVED' : '');
     $('overBestPill').classList.toggle('gold', isBest);
     $('overTop').textContent = TIERS[topReached].name.toUpperCase();
@@ -2270,6 +2493,7 @@ $('edPhys').addEventListener('click', e => { e.preventDefault(); physPaused = !p
 $('edExit').addEventListener('click', e => { e.preventDefault(); exitEditor(); });
 $('edExitTop').addEventListener('click', e => { e.preventDefault(); exitEditor(); });
 $('shareBtn').addEventListener('click', e => { e.preventDefault(); shareScore(); });
+$('cardBtn').addEventListener('click', e => { e.preventDefault(); saveRecapCard(); });
 $('resumeBtn').addEventListener('click', e => { e.preventDefault(); setPaused(false); });
 $('pauseRestartBtn').addEventListener('click', e => { e.preventDefault(); restart(); });
 $('restartBtn').addEventListener('click', e => { e.preventDefault(); ensureAudio(); restart(); });
@@ -2304,7 +2528,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { if (!e.repeat) aimX = clampAim(aimX + 10); keysDown.right = true; }
   else if (k === ' ' || k === 'Enter' || k === 'ArrowDown') { ensureAudio(); if (state === 'over') restart(); else drop(); }
   else if (k === 'm' || k === 'M') setMuted(!muted);
-  else if ((k === 'g' || k === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && state === 'playing' && !modalOpen && !colOpen && !menuOpen && !(document.activeElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable))) { playGClip(); }   // v43: keyboard G only during active gameplay (never on Run Recap/pause/editor/modals/inputs); tapping the title G is unchanged
+  else if ((k === 'g' || k === 'G') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && state === 'playing' && !modalOpen && !colOpen && !menuOpen && !(document.activeElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable))) { playGClip(); }   // v44: keyboard G only during active gameplay (never on Run Recap/pause/editor/modals/inputs); tapping the title G is unchanged
   else if (k === 'v' || k === 'V') setVibe(!vibeOn);
   else return;
   e.preventDefault();
@@ -3910,7 +4134,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v43' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v43' : MODES[mode].name.toUpperCase() + ' · v43';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v44' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v44' : MODES[mode].name.toUpperCase() + ' · v44';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -3931,7 +4155,8 @@ function buildModeMenu() {
     const b = document.createElement('button'); b.className = 'modeOpt' + (k === mode ? ' cur' : ''); b.dataset.mode = k; b.style.animationDelay = (30 + i * 50) + 'ms';
     const cv = document.createElement('canvas'); cv.width = 156; cv.height = 156; b.appendChild(cv);
     const pills = (k === 'daily' ? '<span class="mPill date">' + todayLabel() + '</span>' : '') + (k === mode ? '<span class="mPill active">ACTIVE</span>' : '');
-    const bestTxt = (k === 'daily' ? (bst > 0 ? 'TODAY BEST ' + bst : 'FRESH DAILY SEED') : 'BEST ' + bst);
+    const dMedal = k === 'daily' ? getDailyMedal(bst) : null;   // v44: medal for today's Daily Best
+    const bestTxt = (k === 'daily' ? (bst > 0 ? (dMedal ? 'TODAY BEST ' + dailyMedalHTML(dMedal) + ' · ' + bst : 'TODAY BEST ' + bst) : 'FRESH DAILY SEED') : 'BEST ' + bst);
     b.insertAdjacentHTML('beforeend', '<div class="modeBody"><div class="modeHead"><b>' + MODES[k].name.toUpperCase() + '</b>' + pills + '</div><span>' + MODES[k].tag + '</span><em>' + bestTxt + '</em></div>');
     const c = cv.getContext('2d'), [t, ex, a] = MODE_ICON[k];
     c.fillStyle = k === 'flip' ? 'rgba(60,215,205,.13)' : k === 'zen' ? 'rgba(235,175,110,.13)' : k === 'daily' ? 'rgba(255,210,90,.13)' : 'rgba(150,140,255,.12)'; c.beginPath(); c.arc(78, 78, 70, 0, TAU); c.fill();
@@ -4015,7 +4240,7 @@ function buildCollection() {
   if ($('wishPlaque')) $('wishPlaque').innerHTML = '🌠 WISHES: <b>' + (stats.wishes | 0) + '</b> · 🔥 STREAK: <b>×' + (stats.bestWishStreak | 0) + '</b> · 〰️ SHAKES: <b>' + (stats.shakes | 0) + '</b>';
   let dBest = 0; try { dBest = +(localStorage.getItem(bestKey('daily')) || 0) || 0; } catch (e) {}
   const rc = $('recChainVal'); if (rc) rc.textContent = '×' + Math.max(1, stats.bestChain | 0);
-  const rd = $('recDailyVal'); if (rd) rd.textContent = dBest;
+  const rd = $('recDailyVal'); if (rd) { rd.textContent = dBest; const rp = $('recDailyPill'), old = rp && rp.querySelector('.dailyMedal'); if (old) old.remove(); const dm = getDailyMedal(dBest); if (rp && dm) rd.insertAdjacentHTML('beforebegin', dailyMedalHTML(dm) + ' '); }   // v44
   const rs = $('recSingVal'); if (rs) rs.textContent = stats.singularities | 0;
   const rw = $('recWishVal'); if (rw) rw.textContent = '×' + (stats.bestWishStreak | 0);
   sizeCollection();
@@ -4478,6 +4703,7 @@ window.GrokDrop = {
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
   get escapes() { return escapes; }, get runId() { return runId; }, get dangerOver() { return dangerOver; }, hitMeteor, ringGeom, visWorld, layoutFits, get layoutPending() { return layoutPending(); },
+  stageRecap(o = {}) { if (state !== 'playing') restart(); if (o.score != null) addScore(o.score | 0); if (o.top != null) topReached = o.top | 0; if (o.merges != null) runMerges = o.merges | 0; if (o.chain != null) runBestChain = o.chain | 0; if (o.wishes != null) runWishes = o.wishes | 0; if (o.singularity) singularityPrestige = true; gameOver(); }, getDailyMedal, renderRecapCardCanvas, saveRecapCard,   // v44 test hooks
   restart, pause: setPaused, shareText, closeness, sfx, gameOver, get overT() { return overT; }, get overBot() { return overBot; }, get dangerBot() { return dangerBot; }, get runMerges() { return runMerges; }, TIERS, get world() { return { wide, WW, WH, JL, JR, JT, JB, DANGER, DROP_Y, layOff }; },
 };
 })();
