@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#060913">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='68%25'%3E%3Cstop offset='0' stop-color='%235ef2ff'/%3E%3Cstop offset='.5' stop-color='%234385ff'/%3E%3Cstop offset='1' stop-color='%231b1d4a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)' stroke='%23bdf4ff' stroke-width='2.5'/%3E%3Cellipse cx='25' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3Cellipse cx='39' cy='31' rx='3' ry='6' fill='%23050816'/%3E%3C/svg%3E">
-<title>Grok Drop · v45</title>
+<title>Grok Drop · v46</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;position:fixed;inset:0}   /* NOT none: touch-action intersects down the tree, so none here killed the room's native pan-y scroll on iOS; #game keeps none */
@@ -167,6 +167,21 @@
   .card .tog .ic{width:15px;height:15px;display:inline-flex}.card .tog svg{width:15px;height:15px}
   .card .tog.off{background:rgba(255,255,255,.045);border-color:rgba(190,215,255,.18);box-shadow:none;color:rgba(255,255,255,.55)}
   .card .tog::after{content:'ON';font-size:9px;letter-spacing:1.4px;color:#6ef7d4;font-weight:900}.card .tog.off::after{content:'OFF';color:rgba(255,255,255,.42)}
+  /* v46: Cosmic Atmosphere picker inside Pause (compact 2x2, zero HUD bloat) */
+  .atmoPick{margin:10px 0 2px;width:100%}
+  .atmoHead{font-size:9px;font-weight:900;letter-spacing:2px;color:rgba(205,222,255,.55);margin:0 0 5px}
+  .atmoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .card .atmoSw{display:flex;align-items:center;gap:7px;margin:0;padding:5px 8px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(190,215,255,.16);color:#e8eeff;text-align:left;min-width:0;box-shadow:none;font-weight:800;letter-spacing:.2px}
+  .card .atmoSw .atmoDot{flex:0 0 16px;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 4px rgba(255,255,255,.25)}
+  .card .atmoSw .atmoTxt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  .card .atmoSw .atmoNm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .atmoSw .atmoHint{font-size:8.5px;font-weight:800;letter-spacing:.6px;color:rgba(205,222,255,.55);margin-top:1px;white-space:nowrap}
+  .card .atmoSw.on{border-color:rgba(255,225,150,.85);box-shadow:0 0 0 1.5px rgba(255,215,120,.55),0 0 14px rgba(255,205,100,.22);background:rgba(255,215,120,.07)}
+  .card .atmoSw.locked{opacity:.72;cursor:default}
+  .card .atmoSw.locked .atmoDot{filter:grayscale(.55) brightness(.7)}
+  .card .atmoSw.locked .atmoNm{color:rgba(232,238,255,.6)}
+  .card .atmoSw.locked .atmoNm::after{content:' 🔒';font-size:8px}
+  .card .atmoSw.preview{border-style:dashed}
   .pauseCard{width:min(380px,92vw)}
   .pauseStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
   .pauseStats .overPill{padding:8px 6px}
@@ -287,7 +302,7 @@
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;display:block"></canvas>
 <div id="app">
   <div id="hud" class="panel">
-    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v45</small></div>
+    <div class="title"><span id="secretG">G</span>ROK DRO<span id="secretP">P</span><small>MERGE THE BOTS · v46</small></div>
     <div class="stat scoreStat"><span class="label">SCORE</span><span class="val" id="score">0</span><div id="comboMeter" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="comboArc"/></svg><b id="comboTxt">x2</b></div></div>
     <div class="stat best" id="bestStat"><span class="nb-pill">NEW BEST!</span><span class="label">BEST</span><span class="val" id="best">0</span><span class="tag">UNRANKED</span></div>
     <div class="next"><span class="label">NEXT</span><canvas id="nextc" width="168" height="168"></canvas></div>
@@ -392,6 +407,10 @@
         <button class="tog" id="muteBtn" aria-label="Toggle sound"><span class="togTop"><span class="ic"></span><span class="lb">Sound</span></span></button>
         <button class="tog" id="vibeBtn" aria-label="Toggle vibration" title="Vibration (V)"><span class="togTop"><span class="ic"></span><span class="lb">Haptics</span></span></button>
         <button class="tog" id="padBtn" aria-label="Toggle ambient music" title="Music (N)"><span class="togTop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><span class="lb">Music</span></span></button>
+      </div>
+      <div class="atmoPick" id="atmoPick">
+        <div class="atmoHead">COSMIC ATMOSPHERE</div>
+        <div class="atmoGrid" id="atmoGrid" role="radiogroup" aria-label="Cosmic atmosphere"></div>
       </div>
       <div class="hint">Drag / move to aim · Release or Space to drop · &larr;/&rarr; fine&nbsp;aim · P pause</div>
     </div>
@@ -1999,6 +2018,21 @@ function renderRecapCardCanvas(info = cardInfo()) {
   // ---- backdrop
   let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0f24'); g.addColorStop(0.55, '#070a18'); g.addColorStop(1, '#04050c');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // v46: active atmosphere tints the card's outer cosmic backdrop
+  const CA = activeAtmo();
+  if (CA === 'aurora') {
+    let ag = c.createLinearGradient(0, 0, 0, H * 0.6); ag.addColorStop(0, 'rgba(64,150,140,.26)'); ag.addColorStop(0.5, 'rgba(58,70,140,.16)'); ag.addColorStop(1, 'rgba(40,50,110,0)');
+    c.fillStyle = ag; c.fillRect(0, 0, W, H * 0.6);
+    ag = c.createRadialGradient(W * 0.3, 150, 20, W * 0.3, 150, 620); ag.addColorStop(0, 'rgba(80,190,170,.16)'); ag.addColorStop(1, 'rgba(80,190,170,0)'); c.fillStyle = ag; c.fillRect(0, 0, W, H);
+    ag = c.createRadialGradient(W * 0.78, 90, 20, W * 0.78, 90, 560); ag.addColorStop(0, 'rgba(90,105,200,.16)'); ag.addColorStop(1, 'rgba(90,105,200,0)'); c.fillStyle = ag; c.fillRect(0, 0, W, H);
+  } else if (CA === 'eclipse') {
+    c.fillStyle = 'rgba(16,18,24,.62)'; c.fillRect(0, 0, W, H);
+    let ag = c.createRadialGradient(W / 2, H + 260, 600, W / 2, H + 260, 760); ag.addColorStop(0, 'rgba(236,206,164,0)'); ag.addColorStop(0.5, 'rgba(236,206,164,.20)'); ag.addColorStop(1, 'rgba(236,206,164,0)');
+    c.fillStyle = ag; c.fillRect(0, 0, W, H);
+  } else if (CA === 'horizon') {
+    c.fillStyle = 'rgba(14,6,26,.66)'; c.fillRect(0, 0, W, H);
+    let ag = c.createRadialGradient(W / 2, 470, 60, W / 2, 470, 720); ag.addColorStop(0, 'rgba(90,46,140,.26)'); ag.addColorStop(1, 'rgba(90,46,140,0)'); c.fillStyle = ag; c.fillRect(0, 0, W, H);
+  }
   g = c.createRadialGradient(W / 2, 470, 40, W / 2, 470, 640); g.addColorStop(0, rgba(glow, 0.34)); g.addColorStop(0.45, rgba(glow, 0.12)); g.addColorStop(1, rgba(glow, 0));
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   g = c.createRadialGradient(120, 1240, 10, 120, 1240, 520); g.addColorStop(0, 'rgba(120,90,255,.14)'); g.addColorStop(1, 'rgba(120,90,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -2010,6 +2044,7 @@ function renderRecapCardCanvas(info = cardInfo()) {
     c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
     if (s > 2.4) { c.strokeStyle = 'rgba(235,242,255,' + (a * 0.45).toFixed(3) + ')'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - s * 3.2, y); c.lineTo(x + s * 3.2, y); c.moveTo(x, y - s * 3.2); c.lineTo(x, y + s * 3.2); c.stroke(); }
   }
+  if (CA === 'horizon') { let sd = 777; const rr2 = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; for (let i = 0; i < 120; i++) { c.fillStyle = 'rgba(255,214,140,' + (0.12 + rr2() * 0.3).toFixed(3) + ')'; c.beginPath(); c.arc(rr2() * W, rr2() * H, 0.9 + rr2() * 1.8, 0, TAU); c.fill(); } }   // v46: faint golden accretion dust
   // ---- glass frame
   const fx = 40, fy = 40, fw = W - 80, fh = H - 80;
   rrPath(c, fx, fy, fw, fh, 56); c.fillStyle = 'rgba(255,255,255,.028)'; c.fill();
@@ -2283,6 +2318,7 @@ function setPaused(p) {
     const pm = $('pauseMode');
     pm.textContent = mode === 'daily' ? 'DAILY · ' + todayLabel() : MODES[mode].name.toUpperCase();
     pm.className = 'pauseModePill' + (mode === 'daily' ? ' dailyPill' : mode === 'flip' ? ' flipPill' : mode === 'zen' ? ' zenPill' : '');
+    renderAtmoPicker();   // v46
     pausedEl.classList.remove('hidden');
   }
   else if (!p && state === 'paused') { state = 'playing'; pausedEl.classList.add('hidden'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); last = performance.now(); acc = 0; }
@@ -2906,6 +2942,114 @@ function drawMouth(c, T, ex, ey, ez, o) {
   c.restore();
 }
 
+
+// ================================================================ v46: unlockable Cosmic Jar Atmospheres
+const ATMO_KEY = 'grok_drop_atmosphere';
+const ATMOS = [
+  { id: 'cosmos',  name: 'Deep Cosmos',   hint: '',                dot: 'radial-gradient(circle at 35% 30%,#3a4d8f,#0a0f24 70%)' },
+  { id: 'aurora',  name: 'Aurora',        hint: 'Score 1,000',     dot: 'linear-gradient(160deg,#5fc9b8,#3b4a9a 75%)' },
+  { id: 'eclipse', name: 'Eclipse',       hint: 'Discover Luna',   dot: 'radial-gradient(circle at 50% 60%,#2a2d36,#0b0c10 72%)', ring: '#e8c79a' },
+  { id: 'horizon', name: 'Event Horizon', hint: '1st Singularity', dot: 'radial-gradient(circle at 50% 50%,#ffd27a 0 12%,#3a1f5c 34%,#120a22 75%)' },
+];
+function atmoBestAny() {
+  let m = best || 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === BEST_KEY || k.indexOf(BEST_KEY + '.') === 0)) m = Math.max(m, +(localStorage.getItem(k) || 0) || 0); } } catch (e) {}
+  return m;
+}
+function atmoUnlocked(id) {
+  if (id === 'cosmos') return true;
+  if (id === 'aurora') return atmoBestAny() >= 1000;
+  if (id === 'eclipse') { try { return seenTier(9); } catch (e) { return false; } }
+  if (id === 'horizon') { try { return (stats.singularities | 0) >= 1; } catch (e) { return false; } }
+  return false;
+}
+function atmoPreview() { try { return unlockAll() || state === 'editor' || document.body.classList.contains('editing'); } catch (e) { return false; } }   // Secret Editor view-only preview
+let atmosphere = 'cosmos';
+try { const a = localStorage.getItem(ATMO_KEY); if (ATMOS.some(x => x.id === a)) atmosphere = a; } catch (e) {}
+function activeAtmo() { return (atmoUnlocked(atmosphere) || atmoPreview()) ? atmosphere : 'cosmos'; }
+function setAtmosphere(id) {
+  if (!ATMOS.some(x => x.id === id)) return false;
+  const un = atmoUnlocked(id);
+  if (!un && !atmoPreview()) return false;
+  atmosphere = id;
+  if (un) store(ATMO_KEY, id);   // editor previews of locked atmospheres never touch real save data
+  buildBg(); renderAtmoPicker();
+  return true;
+}
+function renderAtmoPicker() {
+  const g = $('atmoGrid'); if (!g) return;
+  const act = activeAtmo(), prev = atmoPreview();
+  g.innerHTML = '';
+  for (const A of ATMOS) {
+    const un = atmoUnlocked(A.id), locked = !un && !prev;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'atmoSw' + (A.id === act ? ' on' : '') + (locked ? ' locked' : '') + (!un && prev ? ' preview' : '');
+    b.dataset.atmo = A.id; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', A.id === act ? 'true' : 'false');
+    b.setAttribute('aria-label', A.name + (locked ? ' (locked: ' + A.hint + ')' : ''));
+    const hint = locked ? A.hint : (!un && prev ? 'Editor preview' : '');
+    b.innerHTML = '<span class="atmoDot" style="background:' + A.dot + (A.ring ? ';box-shadow:inset 0 0 0 1.5px ' + A.ring + '66' : '') + '"></span><span class="atmoTxt"><span class="atmoNm">' + A.name + '</span>' + (hint ? '<span class="atmoHint">' + hint + '</span>' : '') + '</span>';
+    b.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (locked) { b.animate && b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 220 }); return; }
+      if (setAtmosphere(A.id)) { try { sfx.click(); } catch (err) {} }
+    });
+    g.appendChild(b);
+  }
+}
+function paintAtmosphereStatic(c, w, h) {   // v46: subtle outer-backdrop tint per atmosphere (jar interior kept clear for bot contrast)
+  const A = activeAtmo(); if (A === 'cosmos') return;
+  const cx = w * 0.5, cy = h * 0.47;
+  if (A === 'aurora') {
+    // ultra-soft muted teal-to-indigo upper aurora mist
+    let g = c.createLinearGradient(0, 0, 0, h * 0.62);
+    g.addColorStop(0, 'rgba(64,150,140,.20)'); g.addColorStop(0.45, 'rgba(58,70,140,.13)'); g.addColorStop(1, 'rgba(40,50,110,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h * 0.62);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const [x0, y0, rx, ry, rot, col] of [[0.25, 0.16, 0.55, 0.10, -0.25, '70,175,160'], [0.62, 0.10, 0.6, 0.09, 0.18, '80,95,175'], [0.85, 0.24, 0.4, 0.08, -0.35, '60,150,150']]) {
+      c.save(); c.translate(w * x0, h * y0); c.rotate(rot); c.scale(1, ry / rx);
+      const rg = c.createRadialGradient(0, 0, 0, 0, 0, w * rx);
+      rg.addColorStop(0, 'rgba(' + col + ',.16)'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(0, 0, w * rx, 0, TAU); c.fill(); c.restore();
+    }
+    c.restore();
+  } else if (A === 'eclipse') {
+    // deep obsidian-slate wash
+    c.fillStyle = 'rgba(16,18,24,.62)'; c.fillRect(0, 0, w, h);
+    const g = c.createRadialGradient(cx, cy, Math.min(w, h) * 0.2, cx, cy, Math.max(w, h) * 0.8);
+    g.addColorStop(0, 'rgba(40,44,54,.18)'); g.addColorStop(1, 'rgba(6,7,10,.35)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  } else if (A === 'horizon') {
+    // pitch-deep velvet-violet
+    c.fillStyle = 'rgba(14,6,26,.66)'; c.fillRect(0, 0, w, h);
+    const g = c.createRadialGradient(cx, cy, Math.min(w, h) * 0.15, cx, cy, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(78,40,120,.22)'); g.addColorStop(0.6, 'rgba(40,18,70,.10)'); g.addColorStop(1, 'rgba(8,3,16,.30)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    // faint golden accretion dust motes (outer backdrop only)
+    let seed = 424242; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 150; i++) {
+      const x = rnd() * w, y = rnd() * h, s = 0.6 + rnd() * 1.3, a = 0.10 + rnd() * 0.26;
+      c.fillStyle = 'rgba(255,' + Math.round(200 + rnd() * 30) + ',' + Math.round(120 + rnd() * 40) + ',' + a.toFixed(3) + ')';
+      c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+    }
+  }
+}
+function drawAtmosphereRim(c) {   // v46: whisper-subtle glass rim sheen per atmosphere (drawn over the rim, never the pile)
+  const A = activeAtmo(); if (A === 'cosmos') return;
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (A === 'aurora') {
+    jarPath(c, 5); c.strokeStyle = 'rgba(140,235,225,.16)'; c.lineWidth = 5; c.stroke();
+    jarPath(c, 3); c.strokeStyle = 'rgba(190,250,245,.22)'; c.lineWidth = 1.2; c.stroke();
+  } else if (A === 'eclipse') {
+    jarPath(c, 5); c.strokeStyle = 'rgba(232,196,150,.13)'; c.lineWidth = 5; c.stroke();
+    jarPath(c, 3); c.strokeStyle = 'rgba(236,226,210,.26)'; c.lineWidth = 1.1; c.stroke();
+    // whisper-thin warm silver-amber horizon rim glow along the bottom outer edge
+    const hg = c.createLinearGradient(JL - 20, 0, JR + 20, 0);
+    hg.addColorStop(0, 'rgba(232,196,150,0)'); hg.addColorStop(0.5, 'rgba(240,214,176,.42)'); hg.addColorStop(1, 'rgba(232,196,150,0)');
+    c.strokeStyle = hg; c.lineWidth = 1.4; c.beginPath(); c.moveTo(JL + 10, JB + 7); c.quadraticCurveTo(WW / 2, JB + 11, JR - 10, JB + 7); c.stroke();
+  } else if (A === 'horizon') {
+    jarPath(c, 5); c.strokeStyle = 'rgba(255,200,110,.14)'; c.lineWidth = 5; c.stroke();
+    jarPath(c, 3); c.strokeStyle = 'rgba(255,222,160,.24)'; c.lineWidth = 1.2; c.stroke();
+  }
+  c.restore();
+}
 // ================================================================ rendering: background (xAI-ish deep space)
 let bgStatic = null, stars = [];
 function buildBg() {
@@ -2956,6 +3100,7 @@ function buildBg() {
   pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.32, mode === 'flip' ? 'rgba(76,232,216,.27)' : mode === 'zen' ? 'rgba(248,186,118,.26)' : 'rgba(130,210,255,.26)'); pg.addColorStop(0.52, mode === 'flip' ? 'rgba(175,115,255,.14)' : mode === 'zen' ? 'rgba(178,148,225,.14)' : 'rgba(180,175,255,.11)'); pg.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = pg; c.fillRect(0, 0, w, h);
   c.fillStyle = '#020308'; c.beginPath(); c.arc(w * 0.5, py, R * 0.995, 0, TAU); c.fill();
+  paintAtmosphereStatic(c, w, h);   // v46
   // vignette
   const vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.max(w, h) * 0.82);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.58)'); c.fillStyle = vg; c.fillRect(0, 0, w, h);
@@ -3453,7 +3598,7 @@ function drawJarFront(c) {
       c.shadowColor = rimPulse.color; c.shadowBlur = 20 * ease;
       c.lineWidth = 2.8 + 2.6 * ease; c.stroke(); c.restore();
     }
-    drawJarExtraRim(c);     drawGFloorPulse(c); drawChainRim(c);
+    drawJarExtraRim(c);     drawGFloorPulse(c); drawChainRim(c); drawAtmosphereRim(c);
     c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(JL + 8, ceilY + 30, 7, JB - ceilY - 80);
     // rivets on the lid
     c.fillStyle = inv ? 'rgba(130,245,235,.72)' : 'rgba(255,255,255,.55)'; for (let x = JL + 30; x < JR; x += 60) { c.beginPath(); c.arc(x, ceilY - 3, 1.6, 0, TAU); c.fill(); }
@@ -3486,7 +3631,7 @@ function drawJarFront(c) {
     c.lineWidth = 2.6 + 2.4 * ease; c.stroke();
     c.restore();
   }
-  drawJarExtraRim(c);   drawGFloorPulse(c); drawChainRim(c);
+  drawJarExtraRim(c);   drawGFloorPulse(c); drawChainRim(c); drawAtmosphereRim(c);
   // luminous rim ticks at the jar top (hidden in Zen mode for zero danger-line clutter)
   if (mode !== 'zen') { c.fillStyle = 'rgba(220,240,255,.9)'; c.fillRect(JL - 10, JT - 1, 10, 2.2); c.fillRect(JR, JT - 1, 10, 2.2); }
 }
@@ -4194,7 +4339,7 @@ function setPad(on) { padOn = on; store(PAD_KEY, on ? '1' : '0'); $('padBtn').cl
 function applyMode() {
   document.body.classList.remove('mode-classic', 'mode-daily', 'mode-flip', 'mode-zen'); document.body.classList.add('mode-' + mode);
   const sm = document.querySelector('.title small');
-  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v45' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v45' : MODES[mode].name.toUpperCase() + ' · v45';
+  if (sm) sm.textContent = mode === 'classic' ? 'MERGE THE BOTS · v46' : mode === 'daily' ? 'DAILY · ' + todayLabel() + ' · v46' : MODES[mode].name.toUpperCase() + ' · v46';
   $('padBtn').classList.toggle('off', !padOn);
   if (master) master.gain.value = muted ? 0 : masterVol();
   if (softLP) softLP.frequency.value = mode === 'zen' ? 2400 : 20000;
@@ -4860,6 +5005,7 @@ window.GrokDrop = {
   simTick(dt = 1 / 60) { if (state === 'over' || state === 'paused') return; const n = Math.round(dt / STEP); for (let i = 0; i < n && state !== 'over'; i++) step(STEP); update(dt); },   // headless fast-forward (tests / score sims)
   migrateStats, radiiFor, get runBest() { return runBest; },
   get escapes() { return escapes; }, get runId() { return runId; }, get dangerOver() { return dangerOver; }, hitMeteor, ringGeom, visWorld, layoutFits, get layoutPending() { return layoutPending(); },
+  atmosphere: { set: setAtmosphere, get active() { return activeAtmo(); }, get saved() { return atmosphere; }, unlocked: atmoUnlocked, render: renderAtmoPicker },   // v46 test hooks
   stageRecap(o = {}) { if (state !== 'playing') restart(); if (o.score != null) addScore(o.score | 0); if (o.top != null) topReached = o.top | 0; if (o.merges != null) runMerges = o.merges | 0; if (o.chain != null) runBestChain = o.chain | 0; if (o.wishes != null) runWishes = o.wishes | 0; if (o.singularity) singularityPrestige = true; gameOver(); }, getDailyMedal, renderRecapCardCanvas, saveRecapCard,   // v44 test hooks
   restart, pause: setPaused, shareText, closeness, sfx, gameOver, get overT() { return overT; }, get overBot() { return overBot; }, get dangerBot() { return dangerBot; }, get runMerges() { return runMerges; }, TIERS, get world() { return { wide, WW, WH, JL, JR, JT, JB, DANGER, DROP_Y, layOff }; },
 };

@@ -189,7 +189,7 @@ body.launch-fade{opacity:0}
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0f1730" stroke="#24335c"/><ellipse cx="16" cy="16" rx="13" ry="5" fill="none" stroke="#8aa8ff" stroke-width="1.6" transform="rotate(-25 16 16)"/><circle cx="16" cy="16" r="4.6" fill="#7cf3d0"/><circle cx="27" cy="11" r="1.8" fill="#ffb86b"/></svg>
       <span>Singularity Labs<small>Gravitational Aggregation</small></span>
     </a>
-    <a class="btn btn-primary btn-sm cta-sm" href="play/?v=45" data-try>Try it</a>
+    <a class="btn btn-primary btn-sm cta-sm" href="play/?v=46" data-try>Try it</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" stroke-width="2"/></svg></button>
     <ul id="menu">
       <li><a href="#research">Research</a></li>
@@ -209,7 +209,7 @@ body.launch-fade{opacity:0}
     <h1>How small things <em>merge into giants.</em></h1>
     <p class="lead">Singularity Labs is an independent research group modelling gravitational aggregation: how dust, droplets and bodies collide, combine and grow, one merger at a time. Drop a particle in and watch the physics unfold.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="play/?v=45" id="try-hero" data-try>
+      <a class="btn btn-primary" href="play/?v=46" id="try-hero" data-try>
         Try it
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -369,7 +369,7 @@ body.launch-fade{opacity:0}
       <div class="kicker">Interactive model</div>
       <h2>Drop it. Merge it. Watch it grow.</h2>
       <p>Our browser-based aggregation simulator lets you experiment with gravity and coalescence in real time. No install required.</p>
-      <a class="btn btn-primary" href="play/?v=45" id="try-cta" data-try>Try it
+      <a class="btn btn-primary" href="play/?v=46" id="try-cta" data-try>Try it
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </div>
@@ -380,7 +380,7 @@ body.launch-fade{opacity:0}
 <footer>
   <div class="wrap">
     <div>© <span id="yr">2026</span> Singularity Labs · A fictional research collective.</div>
-    <nav><a href="#research">Research</a><a href="#publications">Publications</a><a href="#data">Data</a><a href="#team">Team</a><a href="#about">About</a><a href="play/?v=45">Simulator</a></nav>
+    <nav><a href="#research">Research</a><a href="#publications">Publications</a><a href="#data">Data</a><a href="#team">Team</a><a href="#about">About</a><a href="play/?v=46">Simulator</a></nav>
   </div>
 </footer>
 
@@ -420,11 +420,12 @@ body.launch-fade{opacity:0}
     requestAnimationFrame(step);
   });
 
-  // hero particle field: orbiting bodies that slowly merge, plus starfield
+  // hero particle field: orbiting bodies, plus v46 live gravitational mergers (zero mouse-parallax)
   var cv = document.getElementById('field'), ctx = cv.getContext('2d');
-  var W, H, dpr, stars = [], parts = [], pulses = [], cx, cy;
+  var W, H, dpr, stars = [], parts = [], pulses = [], ripples = [], cx, cy;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cols = ['#7cf3d0','#8aa8ff','#c79bff','#ffb86b','#56d6ff'];
+  var CAP = 24, MAX_BODIES = 40, mergeTimer = 3.2, mergers = 0, spawned = 0, lastT = 0, running = false, raf = 0;
   function resize(){
     dpr = Math.min(window.devicePixelRatio||1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
@@ -432,53 +433,185 @@ body.launch-fade{opacity:0}
     cx = W > 760 ? W*0.72 : W*0.5; cy = W > 760 ? H*0.5 : H*0.3;
     stars = []; var n = Math.round(W*H/5000);
     for (var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,a:Math.random(),s:Math.random()*.02+.004});
-    parts = []; for (var j=0;j<(W>760?70:40);j++) spawn();
+    parts = []; var N = W>760?22:18; for (var j=0;j<N;j++) spawn();
+    mergeTimer = 3.2;
   }
   function spawn(){
     var R = Math.min(W,H)*(0.12+Math.random()*0.45);
-    parts.push({a:Math.random()*Math.PI*2, R:R, m:1+Math.random()*2, w:(0.0016+Math.random()*0.003)*(Math.random()<.85?1:-1), tilt:.45+Math.random()*.25, c:cols[(Math.random()*cols.length)|0], decay:0.00006+Math.random()*0.00012});
+    parts.push({a:Math.random()*Math.PI*2, R:R, m:1+Math.random()*2, w:(0.0016+Math.random()*0.003)*(Math.random()<.85?1:-1), tilt:.45+Math.random()*.25, c:cols[(Math.random()*cols.length)|0], decay:0.00006+Math.random()*0.00012, born:0, fade:1, glow:0});
   }
-  function frame(){
+  function pos(o){
+    var cosT = Math.cos(-0.35), sinT = Math.sin(-0.35);
+    var ex = Math.cos(o.a)*o.R, ey = Math.sin(o.a)*o.R*o.tilt;
+    return {x: cx + ex*cosT - ey*sinT, y: cy + ex*sinT + ey*cosT};
+  }
+  function bodies(){ var n = 0; for (var i=0;i<parts.length;i++) if (!parts[i].merged) n++; return n; }
+  function freeParts(){ var out = []; for (var i=0;i<parts.length;i++){ var o = parts[i]; if (!o.merged && !o.pair && !o.inbound) out.push(o); } return out; }
+  // v46: gently guide two nearby drifting orbital particles into a spiral merger
+  function startMerger(prefer){
+    var f = freeParts(); if (f.length < 2) return false;
+    var best = null, bd = 1e9;
+    for (var i=0;i<f.length;i++) for (var j=i+1;j<f.length;j++){
+      var A = pos(f[i]), B = pos(f[j]); var d = Math.hypot(A.x-B.x, A.y-B.y);
+      if (prefer && (f[i] === prefer || f[j] === prefer)) d *= 0.35;   // tapped particles get drawn into a merger sooner
+      if (d < bd) { bd = d; best = [f[i], f[j]]; }
+    }
+    if (!best) return false;
+    var a = best[0], b = best[1];
+    a.pair = b; b.pair = a; a.lead = true; b.lead = false;
+    a.mt = 0; b.mt = 0; a.mDur = 2.3; b.mDur = 2.3;
+    a.R0 = a.R; b.R0 = b.R; a.a0 = a.a; b.a0 = b.a;
+    return true;
+  }
+  function angDiff(x){ return ((x + Math.PI*3) % (Math.PI*2)) - Math.PI; }
+  function stepMerger(o, dt){
+    var p = o.pair; if (!p) return;
+    o.mt += dt;
+    var k = Math.min(1, o.mt / o.mDur), e = k*k*(3-2*k);
+    // shared midpoint orbit drifts slowly; the pair spirals inward toward it
+    var midR = (o.lead ? (o.R0 + p.R0) : (p.R0 + o.R0)) / 2;
+    var da = angDiff((o.lead ? p.a0 : o.a0) - (o.lead ? o.a0 : p.a0));
+    var midA = (o.lead ? o.a0 : p.a0) + da/2 + o.mt*60*0.0022;
+    var side = o.lead ? -1 : 1;
+    var sep = (1 - e);
+    var swirl = side * (0.9 * sep + 0.0) + side * k * 5.2 * sep;   // spiral: angular offset winds as separation shrinks
+    var tgtR = midR + side * (o.lead ? o.R0 - midR : p.R0 - midR) * sep * 0.9;
+    o.R += (tgtR - o.R) * Math.min(1, dt*6);
+    var tgtA = midA + swirl * 0.22;
+    o.a += angDiff(tgtA - o.a) * Math.min(1, dt*5);
+    if (o.lead && k >= 1) {
+      var P = pos(o);
+      var m = o.m + p.m*0.8;
+      ripples.push({x:P.x, y:P.y, r:3, maxR: Math.min(W,H)*0.16, a:0.34, c: Math.random() < 0.5 ? '#9fe8dc' : '#b9c6ff'});
+      p.merged = true; p.pair = null;
+      o.pair = null; o.lead = false;
+      o.m = Math.min(7, m); o.glow = 1; o.warm = Math.random() < 0.5;
+      o.R = midR; o.a = midA; o.decay = 0.00004;
+      mergers++;
+    }
+  }
+  function drawStatic(){
     ctx.clearRect(0,0,W,H);
-    for (var i=0;i<stars.length;i++){ var s=stars[i]; s.a+=s.s; ctx.globalAlpha=.25+.55*Math.abs(Math.sin(s.a)); ctx.fillStyle='#cfd8ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fill(); }
+    for (var i=0;i<stars.length;i++){ var s=stars[i]; ctx.globalAlpha=.25+.55*Math.abs(Math.sin(s.a)); ctx.fillStyle='#cfd8ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fill(); }
     ctx.globalAlpha=1;
-    // core glow
     var g = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*0.28);
     g.addColorStop(0,'rgba(124,243,208,.35)'); g.addColorStop(.25,'rgba(138,168,255,.12)'); g.addColorStop(1,'rgba(7,11,23,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)*0.28,0,6.283); ctx.fill();
-    // orbit rings
     ctx.strokeStyle='rgba(138,168,255,.08)'; ctx.lineWidth=1;
     for (var k=1;k<=4;k++){ ctx.beginPath(); ctx.ellipse(cx,cy,Math.min(W,H)*0.14*k,Math.min(W,H)*0.14*k*.55,-0.35,0,6.283); ctx.stroke(); }
-    // particles
-    var cosT = Math.cos(-0.35), sinT = Math.sin(-0.35);
+  }
+  function frame(now){
+    running = false;
+    var dt = lastT ? Math.min(0.05, (now - lastT)/1000) : 0.016; lastT = now;
+    var f60 = dt*60;
+    drawStatic();
+    if (!reduce) {
+      mergeTimer -= dt;
+      if (mergeTimer <= 0) { var pend = null; for (var z=0; z<parts.length; z++) if (parts[z].tapped && !parts[z].pair && !parts[z].inbound) { pend = parts[z]; break; } startMerger(pend); mergeTimer = 4 + Math.random(); }
+    }
     for (var p=parts.length-1;p>=0;p--){
       var o = parts[p];
-      o.a += o.w * (Math.min(W,H)*0.3/o.R);
-      o.R -= o.R*o.decay;
-      var ex = Math.cos(o.a)*o.R, ey = Math.sin(o.a)*o.R*o.tilt;
-      var x = cx + ex*cosT - ey*sinT, y = cy + ex*sinT + ey*cosT;
-      // merge with neighbour + subtle ambient gravitational-merger pulse ring (zero mouse-parallax)
-      for (var q=p-1;q>=0;q--){ var b=parts[q]; if (b.merged) continue; if (Math.abs(b.R-o.R)<3.2 && Math.abs(((b.a-o.a+Math.PI*3)%(Math.PI*2))-Math.PI)<0.028){ b.m+=o.m*0.6; o.merged=true; if (pulses.length < 10) pulses.push({x:x,y:y,r:2.5,maxR:20+Math.random()*16,a:0.55,c:Math.random()<0.55?'#7cf3d0':'#c79bff'}); break; } }
-      var rad = 1.2 + Math.sqrt(o.m)*1.3;
-      ctx.globalAlpha=.9; ctx.fillStyle=o.c; ctx.shadowColor=o.c; ctx.shadowBlur=10;
+      if (!reduce) {
+        if (o.inbound) {
+          // tapped particle curves inward into the orbital field
+          o.it += dt; var q = Math.min(1, o.it / 2.2), eq = 1 - Math.pow(1-q, 2);
+          o.R = o.Rs + (o.Rt - o.Rs) * eq; o.a = o.as + o.spin * eq + o.it*0.25;
+          if (q >= 1) { o.inbound = false; o.tapped = true; }
+        } else if (o.pair) {
+          stepMerger(o, dt);
+        } else {
+          o.a += o.w * (Math.min(W,H)*0.3/Math.max(8,o.R)) * f60;
+          o.R -= o.R*o.decay * f60;
+        }
+        if (o.glow > 0) { o.glow = Math.max(0, o.glow - dt/7); if (o.glow === 0) o.warm = false; }   // merged body fades back into the ambient field
+        if (o.born < 1) o.born = Math.min(1, o.born + dt*1.6);
+              }
+      var P = pos(o), x = P.x, y = P.y;
+      // ambient neighbour merges (kept rare + subtle)
+      if (!reduce && !o.pair && !o.inbound && !o.merged) {
+        for (var qq=p-1;qq>=0;qq--){ var b=parts[qq]; if (b.merged || b.pair || b.inbound) continue; if (Math.abs(b.R-o.R)<3.2 && Math.abs(angDiff(b.a-o.a))<0.028){ b.m=Math.min(7, b.m+o.m*0.5); b.glow = Math.max(b.glow, 0.6); o.merged=true; if (pulses.length < 10) pulses.push({x:x,y:y,r:2.5,maxR:20+Math.random()*16,a:0.4,c:Math.random()<0.55?'#7cf3d0':'#c79bff'}); break; } }
+      }
+      var gl = o.glow || 0;
+      var rad = (1.2 + Math.sqrt(o.m)*1.3) * (1 + gl*0.45);
+      var col = o.c;
+      ctx.globalAlpha = .9 * o.born * o.fade;
+      ctx.fillStyle = col; ctx.shadowColor = gl > 0 ? (o.warm ? '#ffd9a0' : '#bffcff') : col; ctx.shadowBlur = 10 + gl*14;
       ctx.beginPath(); ctx.arc(x,y,rad,0,6.283); ctx.fill();
+      if (gl > 0) { ctx.globalAlpha = 0.35*gl*o.fade; ctx.fillStyle = o.warm ? '#ffe3b3' : '#d8fbff'; ctx.beginPath(); ctx.arc(x,y,rad*0.55,0,6.283); ctx.fill(); }
       ctx.shadowBlur=0;
-      if (o.merged || o.R < Math.min(W,H)*0.03){ parts.splice(p,1); spawn(); }
+      if (!reduce && (o.merged || o.fade <= 0 || (o.R < Math.min(W,H)*0.03 && !o.pair))) {
+        parts.splice(p,1);
+        if (bodies() < (W>760?22:18)) spawn();
+      }
     }
-    // subtle gravitational-merger pulse rings
+    // subtle ambient gravitational-merger pulse rings
     for (var u=pulses.length-1;u>=0;u--){
-      var pu = pulses[u]; pu.r += 0.55; pu.a *= 0.955;
+      var pu = pulses[u]; if (!reduce) { pu.r += 0.55*f60; pu.a *= Math.pow(0.955, f60); }
       ctx.globalAlpha = pu.a; ctx.strokeStyle = pu.c; ctx.lineWidth = 1.25;
       ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, 6.283); ctx.stroke();
       if (pu.a < 0.02 || pu.r > pu.maxR) pulses.splice(u, 1);
     }
+    // v46: soft, dim gravitational ripple ring from guided mergers (kept subtle behind the hero typography)
+    for (var v=ripples.length-1; v>=0; v--){
+      var rp = ripples[v]; if (!reduce) rp.r += (rp.maxR - rp.r) * Math.min(1, dt*1.6) + dt*6;
+      var kk = rp.r / rp.maxR;
+      ctx.globalAlpha = rp.a * (1 - kk);
+      ctx.strokeStyle = rp.c; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r*0.72, -0.35, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = rp.a * (1 - kk) * 0.35;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r*0.96, rp.r*0.69, -0.35, 0, 6.283); ctx.stroke();
+      if (kk > 0.97) ripples.splice(v, 1);
+    }
     ctx.globalAlpha=1;
-    if (!reduce) raf = requestAnimationFrame(frame);
+    if (!reduce && !document.hidden) { running = true; raf = requestAnimationFrame(frame); }
   }
-  var raf;
-  resize(); frame();
-  var to; window.addEventListener('resize', function(){ clearTimeout(to); to=setTimeout(function(){ resize(); if(reduce) frame(); },150); });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) cancelAnimationFrame(raf); else if(!reduce){ cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);} });
+  function kick(){ if (!running && !reduce && !document.hidden) { lastT = 0; running = true; raf = requestAnimationFrame(frame); } }
+  // v46: tap/click empty hero space spawns a tiny drifting particle that curves into the orbital field
+  function spawnAt(px, py){
+    var dx = px - cx, dy = py - cy;
+    var cosT = Math.cos(0.35), sinT = Math.sin(0.35);
+    var rx = dx*cosT - dy*sinT, ry = dx*sinT + dy*cosT;
+    var tilt = 0.55;
+    var Rs = Math.max(6, Math.hypot(rx, ry/tilt)), as = Math.atan2(ry/tilt, rx);
+    var Rt = Math.min(W,H)*(0.18 + Math.random()*0.22);
+    if (Rs < Rt) Rt = Math.min(W,H)*0.42;
+    var o = {a:as, R:Rs, Rs:Rs, Rt:Rt, as:as, spin:(Math.random()<.5?1:-1)*(1.2+Math.random()*0.8), it:0, inbound:true, m:0.8, w:0.0022*(Math.random()<.85?1:-1), tilt:tilt, c:'#bffcff', decay:0.00005, born:0, fade:1, glow:0.5, spawned:true};
+    // strict cap: recycle the oldest spawned (then oldest ambient) particle smoothly
+    if (bodies() >= CAP) {   // strict cap: drop the oldest spawned (then oldest ambient, unpaired) particle
+      var vi = -1;
+      for (var i=0;i<parts.length;i++) if (parts[i].spawned && !parts[i].pair && !parts[i].merged) { vi = i; break; }
+      if (vi < 0) for (var j=0;j<parts.length;j++) if (!parts[j].pair && !parts[j].merged) { vi = j; break; }
+      if (vi >= 0) parts.splice(vi, 1);
+    }
+    parts.push(o); spawned++;
+    return o;
+  }
+  var hero = document.querySelector('.hero');
+  var GUARD = 'a,button,nav,header,.btn,.menu-btn,ul,input,select,textarea,label,summary,[role="button"],[onclick],h1,h2,p,.eyebrow,.hero-meta,.hero-actions';
+  function onHeroTap(e){
+    try {
+      if (reduce) return;
+      if (e.button != null && e.button !== 0) return;
+      var t = e.target;
+      if (!t || !hero.contains(t)) return;
+      if (t.closest && t.closest(GUARD)) return;
+      if (menu && menu.classList.contains('open')) return;
+      var r = cv.getBoundingClientRect();
+      spawnAt(e.clientX - r.left, e.clientY - r.top);
+    } catch (err) {}
+  }
+  hero.addEventListener('click', onHeroTap);
+  window.__labsField = {
+    get count(){ return bodies(); }, get total(){ return parts.length; }, get mergers(){ return mergers; }, get spawned(){ return spawned; },
+    get ripples(){ return ripples.length; }, get pairs(){ var n=0; for (var i=0;i<parts.length;i++) if (parts[i].pair && parts[i].lead) n++; return n; },
+    get inbound(){ var n=0; for (var i=0;i<parts.length;i++) if (parts[i].inbound) n++; return n; },
+    get cap(){ return CAP; }, get running(){ return running; }, mergeNow: function(){ return startMerger(); },
+    get reduce(){ return reduce; }
+  };
+  resize(); frame(0);
+  var to; window.addEventListener('resize', function(){ clearTimeout(to); to=setTimeout(function(){ resize(); if(reduce) frame(0); },150); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) { cancelAnimationFrame(raf); running = false; } else kick(); });
 
   // v42: silky ~180ms fade-out before launching the simulator. Only plain left-clicks are intercepted;
   // modifier/middle clicks, reduced motion, and any error fall back to instant native navigation.
